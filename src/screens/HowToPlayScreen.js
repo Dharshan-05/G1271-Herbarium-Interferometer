@@ -165,8 +165,8 @@ export class HowToPlayScreen {
         }
       }
 
-      const rms = computeTargetRegionRms(emitters, 50, 50, 6, t);
-      const baseRms = computeTargetRegionRms([emitters[0]], 50, 50, 6, t);
+      const rms = computeTargetRegionRms(emitters, 50, 50, 0.4, t);
+      const baseRms = computeTargetRegionRms([emitters[0]], 50, 50, 0.4, t);
       const cancelPct = Math.max(0, Math.round((1 - rms / Math.max(0.1, baseRms)) * 100));
       dummySpec.isCalm = cancelPct >= 88;
 

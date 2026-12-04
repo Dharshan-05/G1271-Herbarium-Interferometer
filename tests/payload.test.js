@@ -67,9 +67,12 @@ describe('Specimen 2D physics, Undo/Submit, and ScoringEngine', () => {
     const badSubmit = sim.submitSolution();
     assert.equal(badSubmit.ok, false);
 
-    // Tuning to 180° and submitting succeeds immediately
+    // Tuning to 180° and letting specimen glide to (50, 50) then submitting succeeds immediately
     sim.adjustEmitter(0, 'phase', 180);
     sim.commitGesture();
+    for (let i = 0; i < 65; i += 1) {
+      sim.fixedStep(1 / 60);
+    }
     const okSubmit = sim.submitSolution();
     assert.equal(okSubmit.ok, true);
     assert.equal(sim.status, 'won');
