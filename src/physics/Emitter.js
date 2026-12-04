@@ -1,54 +1,50 @@
 import { PHYSICS_DEFAULTS } from '../config/constants.js';
-import { normalizeDegrees } from './WaveMath.js';
+import { normalizeDegrees } from './SpatialWaveMath.js';
 
 /**
- * Represents a single wave emitter inside the interferometer chamber.
- * Can be a locked environmental disturbance source or a player-tunable transducer.
+ * Represents a 2D spatial radial wave emitter inside the interferometer arena.
+ * Supports locked disturbance sources and player-tunable transducers with
+ * phase, amplitude, optional frequency, optional 2D position, and toggle constraints.
  */
 export class Emitter {
-  /**
-   * @param {object} config
-   */
   constructor(config) {
     this.id = config.id;
     this.label = config.label || config.id;
     this.isDisturbance = Boolean(config.isDisturbance);
-    this.x = config.x ?? 10;
-    this.direction = config.direction || 'full'; // 'full' | 'right' | 'left' | 'radial'
+    this.x = config.x ?? 20;
+    this.y = config.y ?? 50;
+    this.waveColor = config.waveColor || (this.isDisturbance ? 'violet' : 'blue');
     this.amplitude = config.amplitude ?? 1.0;
     this.phaseDeg = normalizeDegrees(config.phaseDeg ?? 0);
     this.k = config.k ?? PHYSICS_DEFAULTS.defaultWaveNumber;
     this.omega = config.omega ?? PHYSICS_DEFAULTS.defaultAngularFreq;
-    this.decay = config.decay ?? 0;
+    this.attenuationAlpha = config.attenuationAlpha ?? 0.008;
     this.enabled = config.enabled !== undefined ? Boolean(config.enabled) : true;
 
     // Optional modulation for advanced disturbance sources
     this.modulationDepth = config.modulationDepth ?? 0;
     this.modulationFreq = config.modulationFreq ?? 1.2;
 
-    // Player control constraints
+    // Control bounds and hardware locks
     this.minAmplitude = config.minAmplitude ?? 0;
     this.maxAmplitude = config.maxAmplitude ?? 2.0;
+    this.minK = config.minK ?? 0.14;
+    this.maxK = config.maxK ?? 0.42;
+    this.minX = config.minX ?? 8;
+    this.maxX = config.maxX ?? 92;
+    this.minY = config.minY ?? 12;
+    this.maxY = config.maxY ?? 88;
+
     this.lockAmplitude = Boolean(config.lockAmplitude ?? this.isDisturbance);
     this.lockPhase = Boolean(config.lockPhase ?? this.isDisturbance);
+    this.lockFrequency = Boolean(config.lockFrequency ?? true);
     this.lockPosition = Boolean(config.lockPosition ?? true);
-    this.minX = config.minX ?? 4;
-    this.maxX = config.maxX ?? 96;
     this.allowToggle = Boolean(config.allowToggle ?? false);
+    this.lockReason = config.lockReason || 'Hardware calibration locked for this chamber.';
 
-    this._initial = {
-      x: this.x,
-      amplitude: this.amplitude,
-      phaseDeg: this.phaseDeg,
-      enabled: this.enabled
-    };
+    this._initial = this.snapshot();
   }
 
-  /**
-   * Set phase angle in degrees (wrapped to [0, 360)) if unlocked.
-   * @param {number} deg
-   * @returns {boolean} True if value changed
-   */
   setPhaseDeg(deg) {
     if (this.lockPhase) return false;
     const next = normalizeDegrees(Math.round(deg));
@@ -57,11 +53,6 @@ export class Emitter {
     return true;
   }
 
-  /**
-   * Set emitter amplitude clamped to [minAmplitude, maxAmplitude] if unlocked.
-   * @param {number} amp
-   * @returns {boolean} True if value changed
-   */
   setAmplitude(amp) {
     if (this.lockAmplitude) return false;
     const clamped = Math.max(this.minAmplitude, Math.min(this.maxAmplitude, amp));
@@ -71,36 +62,53 @@ export class Emitter {
     return true;
   }
 
-  /**
-   * Set emitter chamber coordinate if position control is unlocked.
-   * @param {number} x
-   * @returns {boolean}
-   */
-  setPosition(x) {
-    if (this.lockPosition) return false;
-    const clamped = Math.max(this.minX, Math.min(this.maxX, Math.round(x * 10) / 10));
-    if (clamped === this.x) return false;
-    this.x = clamped;
+  setFrequency(k) {
+    if (this.lockFrequency) return false;
+    const clamped = Math.max(this.minK, Math.min(this.maxK, k));
+    const rounded = Math.round(clamped * 100) / 100;
+    if (rounded === this.k) return false;
+    this.k = rounded;
     return true;
   }
 
-  /**
-   * Toggle emitter active state if permitted.
-   * @returns {boolean}
-   */
+  setPosition(x, y = this.y) {
+    if (this.lockPosition) return false;
+    const nx = Math.max(this.minX, Math.min(this.maxX, Math.round(x * 10) / 10));
+    const ny = Math.max(this.minY, Math.min(this.maxY, Math.round(y * 10) / 10));
+    if (nx === this.x && ny === this.y) return false;
+    this.x = nx;
+    this.y = ny;
+    return true;
+  }
+
   toggleEnabled() {
     if (!this.allowToggle) return false;
     this.enabled = !this.enabled;
     return true;
   }
 
-  /**
-   * Restore emitter to its level-start calibration.
-   */
+  snapshot() {
+    return {
+      x: this.x,
+      y: this.y,
+      amplitude: this.amplitude,
+      phaseDeg: this.phaseDeg,
+      k: this.k,
+      enabled: this.enabled
+    };
+  }
+
+  restore(snap) {
+    if (!snap) return;
+    this.x = snap.x;
+    this.y = snap.y;
+    this.amplitude = snap.amplitude;
+    this.phaseDeg = snap.phaseDeg;
+    this.k = snap.k;
+    this.enabled = snap.enabled;
+  }
+
   reset() {
-    this.x = this._initial.x;
-    this.amplitude = this._initial.amplitude;
-    this.phaseDeg = this._initial.phaseDeg;
-    this.enabled = this._initial.enabled;
+    this.restore(this._initial);
   }
 }

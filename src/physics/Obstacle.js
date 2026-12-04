@@ -1,16 +1,16 @@
 /**
- * Botanical glass baffle or oscillating optical shutter inside the interferometer chamber.
- * Attenuates waves passing across its coordinate and can optionally repel drifting payloads.
+ * 2D Botanical glass baffle or crystal shutter inside the spatial wave arena.
+ * Casts wave-attenuation shadows behind it and can optionally oscillate or block specimens.
  */
 export class Obstacle {
-  /**
-   * @param {object} config
-   */
   constructor(config) {
     this.id = config.id || 'baffle';
     this.baseX = config.x ?? 50;
-    this.width = config.width ?? 4;
-    this.attenuation = config.attenuation ?? 0.5;
+    this.baseY = config.y ?? 50;
+    this.width = config.width ?? 6;
+    this.height = config.height ?? 22;
+    this.attenuation = config.attenuation ?? 0.55;
+    this.oscillateAxis = config.oscillateAxis || 'y';
     this.oscillateAmp = config.oscillateAmp ?? 0;
     this.oscillateSpeed = config.oscillateSpeed ?? 1.2;
     this.oscillatePhase = config.oscillatePhase ?? 0;
@@ -18,21 +18,16 @@ export class Obstacle {
     this.blocksPayload = Boolean(config.blocksPayload);
   }
 
-  /**
-   * Get instantaneous obstacle center coordinate at simulation time t.
-   * @param {number} time
-   * @returns {number}
-   */
   getX(time) {
-    if (!this.oscillateAmp) return this.baseX;
+    if (!this.oscillateAmp || this.oscillateAxis !== 'x') return this.baseX;
     return this.baseX + this.oscillateAmp * Math.sin(this.oscillateSpeed * time + this.oscillatePhase);
   }
 
-  /**
-   * Get instantaneous wave attenuation factor in [0, 1].
-   * @param {number} time
-   * @returns {number}
-   */
+  getY(time) {
+    if (!this.oscillateAmp || this.oscillateAxis !== 'y') return this.baseY;
+    return this.baseY + this.oscillateAmp * Math.sin(this.oscillateSpeed * time + this.oscillatePhase);
+  }
+
   getAttenuation(time) {
     if (!this.pulseAttenuation) return this.attenuation;
     const wave = 0.5 + 0.5 * Math.sin(this.oscillateSpeed * time + this.oscillatePhase);
