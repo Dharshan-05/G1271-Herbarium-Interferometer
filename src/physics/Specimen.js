@@ -78,10 +78,11 @@ export class Specimen {
     this.targetX = this.baseTargetX + (this.orbitAmpX ? this.orbitAmpX * Math.sin(this.orbitFreq * time) : 0);
     this.targetY = this.baseTargetY + (this.orbitAmpY ? this.orbitAmpY * Math.cos(this.orbitFreq * time) : 0);
 
+    const coreRadius = Math.min(1.1, this.targetRadius * 0.22);
     const disturbanceOnly = emitters.filter((em) => em.isDisturbance);
     const baseRms = Math.max(
       0.12,
-      computeTargetRegionRms(disturbanceOnly, this.targetX, this.targetY, this.targetRadius, time, obstacles)
+      computeTargetRegionRms(disturbanceOnly, this.targetX, this.targetY, coreRadius, time, obstacles)
     );
 
     this.localRms = computePointRms(emitters, this.x, this.y, time, obstacles);
@@ -89,7 +90,7 @@ export class Specimen {
       emitters,
       this.targetX,
       this.targetY,
-      this.targetRadius,
+      coreRadius,
       time,
       obstacles
     );

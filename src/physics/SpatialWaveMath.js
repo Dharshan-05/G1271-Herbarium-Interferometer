@@ -193,7 +193,7 @@ export function computeSpatialCancellationPercent(emitters, specimens, time, obs
   for (const sp of specimens) {
     const tx = sp.targetX ?? 50;
     const ty = sp.targetY ?? 50;
-    const rad = sp.targetRadius ?? 6;
+    const rad = Math.min(0.4, (sp.targetRadius ?? 6) * 0.08);
     const baseRms = Math.max(0.08, computeTargetRegionRms(disturbanceOnly, tx, ty, rad, time, obstacles));
     const netRms = computeTargetRegionRms(emitters, tx, ty, rad, time, obstacles);
     const ratio = Math.max(0, Math.min(1, 1 - netRms / baseRms));
