@@ -27,17 +27,22 @@ export const TIER_1_LEVELS = [
     id: 2,
     name: 'Twin Wave Introduction',
     difficulty: DIFFICULTY.FUNDAMENTAL,
-    summary: 'Match both amplitude (110%) and opposing phase (220°) across diagonal emitter pods.',
-    parTime: 22,
-    parMoves: 4,
+    summary: 'Combine Emitter A and Emitter B diagonally to reach 110% opposing amplitude at 220° phase.',
+    tutorialHint: 'Tip: Each emitter pod caps at 100%. Tune both Emitter A and Emitter B to 220° phase and split the 110% amplitude (e.g. 55% + 55%).',
+    parTime: 26,
+    parMoves: 6,
     emitters: [
       { id: 'd1', label: 'Disturbance α', isDisturbance: true, x: 22, y: 30, waveColor: 'violet', amplitude: 1.1, phaseDeg: 40, k: 0.22, omega: 3.2 },
-      { id: 'e1', label: 'Emitter A', isDisturbance: false, x: 78, y: 70, waveColor: 'blue', amplitude: 0.55, phaseDeg: 80, k: 0.22, omega: 3.2, lockAmplitude: false }
+      { id: 'e1', label: 'Emitter A', isDisturbance: false, x: 78, y: 70, waveColor: 'blue', amplitude: 0.4, phaseDeg: 80, k: 0.22, omega: 3.2, maxAmplitude: 1.0, lockAmplitude: false },
+      { id: 'e2', label: 'Emitter B', isDisturbance: false, x: 22, y: 70, waveColor: 'cyan', amplitude: 0.4, phaseDeg: 355, k: 0.22, omega: 3.2, maxAmplitude: 1.0, lockAmplitude: false }
     ],
     specimens: [
       { id: 's1', name: 'Fern Spore', species: 'fern', startX: 48, startY: 52, targetX: 50, targetY: 50, targetRadius: 6.5, calmThreshold: 0.26, holdRequired: 1.65 }
     ],
-    solution: [{ amplitude: 1.1, phase: 220 }]
+    solution: [
+      { amplitude: 0.55, phase: 220 },
+      { amplitude: 0.55, phase: 220 }
+    ]
   }),
 
   defineLevel({

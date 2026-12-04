@@ -104,16 +104,20 @@ export class GameplayScreen {
 
             <div class="control-card">
               <div class="control-header">
-                <span class="telemetry-label">Disturbance</span>
-                <span id="hud-disturb-badge" class="badge badge-coral">High</span>
+                <span class="telemetry-label">Status</span>
+                <span id="hud-disturb-badge" class="badge badge-coral">Unstable</span>
+              </div>
+              <div class="control-header">
+                <span class="telemetry-label">Target RMS</span>
+                <span id="hud-target-rms" class="font-mono" style="color:var(--text-primary);">0.00 / ${primarySpec.calmThreshold.toFixed(2)}</span>
+              </div>
+              <div class="control-header">
+                <span class="telemetry-label">Stability</span>
+                <span id="hud-stability" class="font-mono" style="color:var(--accent-neon);">0%</span>
               </div>
               <div class="control-header">
                 <span class="telemetry-label">Cancellation</span>
                 <span id="hud-cancel" class="font-mono" style="color:var(--accent-cyan);">0%</span>
-              </div>
-              <div class="control-header">
-                <span class="telemetry-label">Stability Target</span>
-                <span class="font-mono" style="color:var(--accent-neon);">RMS ≤ ${primarySpec.calmThreshold.toFixed(2)}</span>
               </div>
             </div>
 
@@ -281,6 +285,8 @@ export class GameplayScreen {
     const scoreEl = root.querySelector('#hud-score');
     const starsEl = root.querySelector('#hud-stars');
     const cancelEl = root.querySelector('#hud-cancel');
+    const targetRmsEl = root.querySelector('#hud-target-rms');
+    const stabilityEl = root.querySelector('#hud-stability');
     const disturbBadge = root.querySelector('#hud-disturb-badge');
     const timerEl = root.querySelector('#hud-timer');
     const movesEl = root.querySelector('#hud-moves');
@@ -320,6 +326,15 @@ export class GameplayScreen {
       if (this.sim) {
         if (scoreEl) scoreEl.textContent = this.sim.liveScore.toLocaleString();
         if (cancelEl) cancelEl.textContent = `${Math.round(this.sim.cancellationPercent)}%`;
+        const primarySp = this.sim.specimens[0];
+        if (primarySp) {
+          if (targetRmsEl) {
+            targetRmsEl.textContent = `${primarySp.regionRms.toFixed(2)} / ${primarySp.calmThreshold.toFixed(2)}`;
+          }
+          if (stabilityEl) {
+            stabilityEl.textContent = `${Math.round(primarySp.stabilityPercent)}%`;
+          }
+        }
 
         if (starsEl) {
           const proj = ScoringEngine.evaluate({
@@ -334,16 +349,17 @@ export class GameplayScreen {
         }
 
         if (disturbBadge) {
+          const allCalmNow = this.sim.specimens.every((p) => p.isCalm);
           const dPct = Math.round(this.sim.disturbancePercent);
-          if (dPct <= 15) {
+          if (allCalmNow) {
             disturbBadge.className = 'badge badge-neon';
-            disturbBadge.textContent = `Calm (${dPct}%)`;
+            disturbBadge.textContent = `Stable (${dPct}%)`;
           } else if (dPct <= 45) {
             disturbBadge.className = 'badge badge-amber';
-            disturbBadge.textContent = `Medium (${dPct}%)`;
+            disturbBadge.textContent = `Calibrating (${dPct}%)`;
           } else {
             disturbBadge.className = 'badge badge-coral';
-            disturbBadge.textContent = `High (${dPct}%)`;
+            disturbBadge.textContent = `Unstable (${dPct}%)`;
           }
         }
 

@@ -5,7 +5,7 @@ import { DIFFICULTY } from '../config/constants.js';
  */
 export const LEVEL_METADATA = [
   { id: 1, code: 'CHAMBER 01', name: 'Quiet the Fern Ripple', difficulty: DIFFICULTY.FUNDAMENTAL, summary: 'Invert Emitter A phase to 180° to cancel the radial disturbance wave around the Fern Spore.' },
-  { id: 2, code: 'CHAMBER 02', name: 'Twin Wave Introduction', difficulty: DIFFICULTY.FUNDAMENTAL, summary: 'Match both amplitude and opposing phase across diagonal emitter pods.' },
+  { id: 2, code: 'CHAMBER 02', name: 'Twin Wave Introduction', difficulty: DIFFICULTY.FUNDAMENTAL, summary: 'Combine Emitter A and Emitter B diagonally to reach 110% opposing amplitude at 220° phase.' },
   { id: 3, code: 'CHAMBER 03', name: 'The Phase Garden', difficulty: DIFFICULTY.FUNDAMENTAL, summary: 'Compensate for asymmetric radial distance attenuation and spatial phase shift.' },
   { id: 4, code: 'CHAMBER 04', name: 'Amplitude Balance', difficulty: DIFFICULTY.FUNDAMENTAL, summary: 'Distribute destructive energy evenly between two corner emitters.' },
   { id: 5, code: 'CHAMBER 05', name: 'The First Bloom', difficulty: DIFFICULTY.FUNDAMENTAL, summary: 'Calm dual disturbance sources to center and bloom the off-axis specimen.' },

@@ -52,6 +52,15 @@ export class EmitterControlDeck {
       emitter.lockPhase || emitter.lockAmplitude || (emitter.lockFrequency && emitter.lockPosition);
 
     this.bodyEl.innerHTML = `
+      <div class="control-card" style="padding:0.55rem 0.78rem;">
+        <div class="control-header">
+          <span class="telemetry-label">Selected: ${emitter.label}</span>
+          <span id="readout-emitter-status" class="badge ${emitter.enabled ? 'badge-neon' : ''}">
+            ${emitter.enabled ? 'Active' : 'Standby'} · (${emitter.x.toFixed(0)}, ${(emitter.y ?? 50).toFixed(0)})
+          </span>
+        </div>
+      </div>
+
       <div class="control-card">
         <div class="control-header">
           <span class="section-heading">Phase (φ)</span>
@@ -189,6 +198,7 @@ export class EmitterControlDeck {
     `;
 
     this.bindControlEvents(selectedIdx, emitter);
+    this.syncWidgets(emitter);
     this.updateDynamicReadouts();
   }
 

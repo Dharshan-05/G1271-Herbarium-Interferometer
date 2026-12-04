@@ -178,24 +178,30 @@ export class SpatialWaveRenderer {
           }
         }
 
-        // Map instantaneous displacement W(x, y, t) to electric-blue / cyan (+) and violet (-)
+        // Map instantaneous displacement W(x, y, t) to electric-blue/cyan (+), violet (-), and emerald calm node
         const clamped = Math.max(-1.8, Math.min(1.8, wSum));
         const mag = Math.abs(clamped) / 1.8;
 
-        let rCol = 5;
-        let gCol = 20;
-        let bCol = 16;
+        let rCol = 4;
+        let gCol = 26;
+        let bCol = 19;
 
-        if (clamped >= 0) {
+        if (mag < 0.08) {
+          // Destructive calm region glows subtle botanical emerald
+          const calm = 1 - mag / 0.08;
+          rCol = Math.round(5 + calm * 4);
+          gCol = Math.round(24 + calm * 24);
+          bCol = Math.round(18 + calm * 12);
+        } else if (clamped >= 0) {
           // Electric blue -> cyan crest
-          rCol = Math.round(6 + mag * 38);
-          gCol = Math.round(22 + mag * 170);
-          bCol = Math.round(18 + mag * 235);
+          rCol = Math.round(6 + mag * 42);
+          gCol = Math.round(24 + mag * 182);
+          bCol = Math.round(20 + mag * 235);
         } else {
           // Deep emerald -> luminous violet trough
-          rCol = Math.round(12 + mag * 158);
-          gCol = Math.round(18 + mag * 46);
-          bCol = Math.round(22 + mag * 220);
+          rCol = Math.round(14 + mag * 164);
+          gCol = Math.round(18 + mag * 48);
+          bCol = Math.round(24 + mag * 224);
         }
 
         data[ptr] = rCol;
@@ -280,15 +286,17 @@ export class SpatialWaveRenderer {
       const firstR = ((phaseOffset % wavelength) + wavelength) % wavelength;
 
       ctx.strokeStyle = baseColor;
-      ctx.lineWidth = highQuality ? 1.35 : 1.0;
+      ctx.lineWidth = highQuality ? (em.isDisturbance ? 1.5 : 1.75) : 1.1;
+      ctx.setLineDash(em.isDisturbance ? [7, 5] : []);
 
       for (let r = firstR; r < maxRadiusUnits; r += wavelength) {
-        const alpha = Math.max(0.05, (1 - r / maxRadiusUnits) * Math.min(0.45, em.amplitude * 0.3));
+        const alpha = Math.max(0.08, (1 - r / maxRadiusUnits) * Math.min(0.72, em.amplitude * 0.45));
         ctx.globalAlpha = alpha;
         ctx.beginPath();
         ctx.arc(cx, cy, r * pxPerUnit, 0, Math.PI * 2);
         ctx.stroke();
       }
+      ctx.setLineDash([]);
     }
 
     ctx.restore();
@@ -414,11 +422,14 @@ export class SpatialWaveRenderer {
       ctx.lineWidth = 1.8;
       ctx.stroke();
 
-      // Emitter label
-      ctx.fillStyle = color;
+      // Emitter label & live telemetry
+      ctx.fillStyle = isSelected ? '#2EFF96' : color;
       ctx.font = '600 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText(em.label, px, py + 25);
+      ctx.fillStyle = 'rgba(234, 247, 240, 0.78)';
+      ctx.font = '500 9px "JetBrains Mono", monospace';
+      ctx.fillText(`${em.phaseDeg}° · ${Math.round(em.amplitude * 100)}%`, px, py + 36);
       ctx.restore();
     }
   }
