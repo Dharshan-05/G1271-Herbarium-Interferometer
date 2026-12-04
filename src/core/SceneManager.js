@@ -20,6 +20,7 @@ export class SceneManager {
     this.overlays = new Map();
     this.currentScreenInstance = null;
     this.currentOverlayInstance = null;
+    this._previousFocus = null;
   }
 
   /**
@@ -77,6 +78,7 @@ export class SceneManager {
     this.closeOverlay();
     if (overlayId === OVERLAYS.NONE) return;
 
+    this._previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.store.patch({ activeOverlay: overlayId });
     const controller = this.overlays.get(overlayId);
     if (controller) {
@@ -84,6 +86,10 @@ export class SceneManager {
       this.overlayRoot.classList.add('is-open');
       this.overlayRoot.setAttribute('aria-hidden', 'false');
       controller.mount(this.overlayRoot, params);
+      const firstFocusable = this.overlayRoot.querySelector('button, [href], input, select, [tabindex]');
+      if (firstFocusable instanceof HTMLElement) {
+        firstFocusable.focus();
+      }
     }
     this.eventBus.emit('overlay:opened', { overlayId, params });
   }
@@ -102,5 +108,9 @@ export class SceneManager {
     if (this.store.get().activeOverlay !== OVERLAYS.NONE) {
       this.store.patch({ activeOverlay: OVERLAYS.NONE });
     }
+    if (this._previousFocus && document.contains(this._previousFocus)) {
+      this._previousFocus.focus();
+    }
+    this._previousFocus = null;
   }
 }
