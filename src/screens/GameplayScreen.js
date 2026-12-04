@@ -90,7 +90,7 @@ export class GameplayScreen {
           <div class="chamber-stage">
             <div class="panel-metallic objective-banner">
               <span id="hud-objective" style="font-size:0.88rem;">${levelConfig.summary}</span>
-              <span id="hud-lock-status" class="badge badge-amber">Calibrating</span>
+              <span id="hud-lock-status" class="badge badge-amber" aria-live="polite">Calibrating</span>
             </div>
 
             ${
@@ -101,6 +101,15 @@ export class GameplayScreen {
 
             <div class="chamber-frame chamber-canvas-wrap">
               <canvas id="chamber-canvas" class="chamber-canvas"></canvas>
+            </div>
+
+            <div class="panel-metallic" style="padding:0.45rem 0.9rem;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;font-size:0.76rem;color:var(--text-secondary);">
+              <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+                <span><span style="color:var(--accent-amber);">●</span> Disturbance</span>
+                <span><span style="color:var(--accent-cyan);">●</span> Emitter</span>
+                <span><span style="color:var(--accent-neon);">●</span> Resultant Wave</span>
+              </div>
+              <span class="font-mono">←/→ Phase · ↑/↓ Amp · Space +180° · R Reset</span>
             </div>
           </div>
 
@@ -204,6 +213,7 @@ export class GameplayScreen {
     const timerEl = root.querySelector('#hud-timer');
     const movesEl = root.querySelector('#hud-moves');
     const lockBadge = root.querySelector('#hud-lock-status');
+    const tutorialCallout = root.querySelector('#tutorial-callout');
 
     this.lastFrameTime = performance.now();
     const tick = (now) => {
@@ -252,6 +262,13 @@ export class GameplayScreen {
           } else {
             lockBadge.className = 'badge badge-amber';
             lockBadge.textContent = 'Calibrating';
+          }
+        }
+        if (tutorialCallout) {
+          if (this.sim.cancellationPercent >= 85) {
+            tutorialCallout.style.borderColor = 'rgba(46, 255, 150, 0.55)';
+            tutorialCallout.textContent =
+              'Destructive interference achieved! Keep the chamber steady as the Fern Spore centers and locks.';
           }
         }
         this.controlDeck?.updateDynamicReadouts();
