@@ -89,11 +89,22 @@ def main():
         page.click("#toggle-motion")
         page.click("#btn-settings-back")
 
-        # 6. Responsive mobile viewport overflow check (390x844)
+        # 6. Responsive tablet (768x1024) and mobile (390x844) overflow checks
+        page.set_viewport_size({"width": 768, "height": 1024})
+        page.wait_for_timeout(100)
+        assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), \
+            "Detected horizontal overflow on Main Menu at 768px tablet width"
+
         page.set_viewport_size({"width": 390, "height": 844})
         page.wait_for_timeout(100)
         overflow = page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
         assert not overflow, "Detected horizontal overflow on Main Menu at 390px mobile width"
+
+        # 7. Guided Chamber 01 launch from How To Play
+        page.click("#btn-how-to-play")
+        page.click("#btn-start-guided")
+        page.wait_for_selector("#tutorial-callout")
+        assert page.locator("#tutorial-callout").is_visible()
 
         browser.close()
 
