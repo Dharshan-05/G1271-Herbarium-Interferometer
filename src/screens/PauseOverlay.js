@@ -1,7 +1,9 @@
 import { SCREENS } from '../config/constants.js';
+import { renderEmblem } from '../ui/Icons.js';
 
 /**
- * Pause overlay modal offering Resume, Restart, Settings, and Main Menu actions.
+ * Pause overlay modal matching the reference sheet:
+ * Transparent dark-emerald panel with botanical crest and stacked Resume/Restart/Settings/Level Select/Main Menu.
  */
 export class PauseOverlay {
   constructor({ sceneManager, eventBus }) {
@@ -13,18 +15,21 @@ export class PauseOverlay {
     root.innerHTML = `
       <div class="panel-glass modal-card bracketed" role="document">
         <div class="control-header">
-          <span class="badge badge-cyan">Simulation Paused</span>
+          <div style="display:flex;align-items:center;gap:0.6rem;">
+            ${renderEmblem(30)}
+            <span class="badge badge-cyan">Simulation Paused</span>
+          </div>
           <span class="font-mono muted-copy" style="font-size:0.78rem;">ESC to resume</span>
         </div>
-        <h2 class="screen-heading">Interferometer Standby</h2>
-        <p class="muted-copy">Wave propagation and specimen telemetry are suspended.</p>
+        <h2 class="screen-heading" style="text-align:center;">GAME PAUSED</h2>
+        <p class="muted-copy" style="text-align:center;">Wave propagation and specimen telemetry are suspended.</p>
         <div class="hairline-divider"></div>
-        <div style="display:flex;flex-direction:column;gap:0.65rem;">
-          <button id="btn-pause-resume" class="btn btn-primary" type="button">Resume Simulation</button>
-          <button id="btn-pause-restart" class="btn" type="button">Restart Chamber</button>
-          <button id="btn-pause-levels" class="btn" type="button">Level Selection</button>
-          <button id="btn-pause-settings" class="btn" type="button">Settings</button>
-          <button id="btn-pause-menu" class="btn btn-danger" type="button">Return to Main Menu</button>
+        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+          <button id="btn-pause-resume" class="btn btn-primary" type="button">RESUME</button>
+          <button id="btn-pause-restart" class="btn" type="button">RESTART</button>
+          <button id="btn-pause-settings" class="btn" type="button">SETTINGS</button>
+          <button id="btn-pause-levels" class="btn" type="button">LEVEL SELECT</button>
+          <button id="btn-pause-menu" class="btn btn-danger" type="button">MAIN MENU</button>
         </div>
       </div>
     `;
