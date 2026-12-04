@@ -1,0 +1,16 @@
+{
+  "name": "g1271-herbarium-interferometer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "G1271 Herbarium Interferometer - 2D Botanical Wave Interference Science Puzzle Game",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
