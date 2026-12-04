@@ -1,8 +1,5 @@
 """
-Playwright E2E Navigation & UI Integrity Suite for G1271 - Herbarium Interferometer.
-Verifies startup, zero console/page/network errors, all menu screens,
-20 level cards, difficulty filters, interactive How-To-Play sandbox,
-settings persistence, and responsive mobile layout.
+Playwright E2E Navigation & 11-Screen Integrity Suite for G1271 - Herbarium Interferometer.
 """
 
 import os
@@ -30,51 +27,60 @@ def main():
 
         page.goto(BASE_URL, wait_until="networkidle")
 
-        # 1. Verify Main Menu
+        # 1. Main Menu (Reference 1)
         assert page.locator("h1.lab-title").inner_text().strip() == "HERBARIUM INTERFEROMETER"
         assert page.locator("#btn-play").is_visible()
-        assert page.locator("#btn-levels").is_visible()
         assert page.locator("#menu-preview-canvas").is_visible()
         if SCREENSHOT_DIR:
-            page.screenshot(path=os.path.join(SCREENSHOT_DIR, "01_main_menu.png"))
+            page.screenshot(path=os.path.join(SCREENSHOT_DIR, "v2_01_main_menu.png"))
 
-        # 2. Level Selection (20 cards + difficulty filtering)
+        # 2. Level Selection 5x4 grid (Reference 2) -> Chamber Intro
         page.click("#btn-levels")
-        page.wait_for_selector(".level-card")
-        assert page.locator(".level-card").count() == 20, "Expected 20 level cards"
+        page.wait_for_selector(".level-tile")
+        assert page.locator(".level-tile").count() == 20
         page.click('[data-filter="Expert"]')
-        assert page.locator(".level-card").count() == 5, "Expected 5 Expert level cards"
+        assert page.locator(".level-tile").count() == 5
         page.click('[data-filter="All"]')
-        assert page.locator(".level-card").count() == 20
+        assert page.locator(".level-tile").count() == 20
+        page.wait_for_timeout(100)
+        if SCREENSHOT_DIR:
+            page.screenshot(path=os.path.join(SCREENSHOT_DIR, "v2_02_level_select.png"))
+
+        # Launch Chamber 01 -> Chamber Intro Screen -> Start
+        page.click("#btn-launch-level")
+        page.wait_for_selector("#intro-vessel-canvas")
+        assert "Quiet the Fern Ripple" in page.locator("h1.screen-heading").inner_text()
         page.wait_for_timeout(120)
         if SCREENSHOT_DIR:
-            page.screenshot(path=os.path.join(SCREENSHOT_DIR, "02_level_select.png"))
+            page.screenshot(path=os.path.join(SCREENSHOT_DIR, "v2_03_chamber_intro.png"))
+        page.click("#btn-intro-back")
         page.click("#btn-back-menu")
 
-        # 3. Achievements screen
+        # 3. Achievements screen with vessel canvas
         page.click("#btn-achievements")
-        page.wait_for_selector(".achievement-card")
+        page.wait_for_selector("#ach-vessel-canvas")
         assert page.locator(".achievement-card").count() == 14
         page.click("#btn-ach-back")
 
-        # 4. How To Play interactive sandbox
+        # 4. How To Play 2D spatial sandbox
         page.click("#btn-how-to-play")
         page.wait_for_selector("#sandbox-canvas")
         page.fill("#sandbox-amp", "1")
         page.dispatch_event("#sandbox-amp", "input")
         page.fill("#sandbox-phase", "180")
         page.dispatch_event("#sandbox-phase", "input")
-        page.wait_for_timeout(120)
+        page.wait_for_timeout(140)
         badge_text = page.locator("#sandbox-status").inner_text()
         assert "Destructive Lock" in badge_text, f"Expected sandbox Destructive Lock, got: {badge_text}"
         page.click("#btn-help-back")
 
         # 5. Settings screen & persistence across reload
         page.click("#btn-settings")
-        page.wait_for_selector("#toggle-mute")
+        page.wait_for_selector("#btn-apply-settings")
         page.click("#toggle-mute")
         page.select_option("#select-graphics", "balanced")
         page.click("#toggle-motion")
+        page.click("#btn-apply-settings")
         page.click("#btn-settings-back")
 
         page.reload(wait_until="networkidle")
@@ -83,24 +89,20 @@ def main():
         assert page.locator("#select-graphics").input_value() == "balanced"
         assert page.locator("#toggle-motion").get_attribute("aria-checked") == "true"
 
-        # Restore motion/audio for subsequent tests
         page.click("#toggle-mute")
         page.select_option("#select-graphics", "high")
         page.click("#toggle-motion")
         page.click("#btn-settings-back")
 
         # 6. Responsive tablet (768x1024) and mobile (390x844) overflow checks
-        page.set_viewport_size({"width": 768, "height": 1024})
-        page.wait_for_timeout(100)
-        assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), \
-            "Detected horizontal overflow on Main Menu at 768px tablet width"
-
-        page.set_viewport_size({"width": 390, "height": 844})
-        page.wait_for_timeout(100)
-        overflow = page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
-        assert not overflow, "Detected horizontal overflow on Main Menu at 390px mobile width"
+        for vp in [{"width": 768, "height": 1024}, {"width": 390, "height": 844}]:
+            page.set_viewport_size(vp)
+            page.wait_for_timeout(100)
+            overflow = page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
+            assert not overflow, f"Horizontal overflow detected on Main Menu at {vp}"
 
         # 7. Guided Chamber 01 launch from How To Play
+        page.set_viewport_size({"width": 1366, "height": 840})
         page.click("#btn-how-to-play")
         page.click("#btn-start-guided")
         page.wait_for_selector("#tutorial-callout")
