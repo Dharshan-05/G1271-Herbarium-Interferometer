@@ -1,34 +1,30 @@
 # G1271 – HERBARIUM INTERFEROMETER
 
-A 2D botanical science puzzle game built around real-time wave superposition, phase manipulation, destructive interference, and acoustic-optical payload centering.
+A 2D spatial botanical science puzzle game combining radial wave interference mathematics, emitter manipulation, and specimen stabilization inside a futuristic botanical laboratory.
 
 ## Features
 
-- **Real Wave Superposition Physics**: Evaluates `y(x,t) = A·τ(x,t)·sin(kx − ωt + φ)` across multiple directional, radial, and standing-wave emitters, moving attenuation baffles, and acoustic radiation trap forces.
-- **20 Handcrafted Chambers**:
-  - **Chambers 01–05 (Fundamental)**: Phase inversion, amplitude matching, spatial phase offset, standing-wave node trapping, and first specimen lock.
-  - **Chambers 06–10 (Intermediate)**: Dual emitters, overlapping wavenumbers, drifting specimens, hardware-locked gain triangulation, and narrow sanctuary nodes.
-  - **Chambers 11–15 (Advanced)**: Harmonic modulation, glass baffle shadows, twin simultaneous payloads, strict move limits, and movable emitter rails.
-  - **Chambers 16–20 (Expert)**: Tri-beam harmonics, oscillating collision shutters, thermal time deadlines, and the 4-emitter *Grand Herbarium Resonance* finale.
-- **Complete Screen Suite**: Main Menu with live wave telemetry, 20-chamber Level Select with real waveform previews, Gameplay HUD, Pause, Level Complete, Game Over diagnostics, Settings, Achievements (14 milestones), and an interactive How-To-Play sandbox.
-- **Procedural Web Audio Engine**: Autoplay-safe AudioContext unlocking on user gesture, ambient botanical harmonic drone, and synthesized interaction/cancellation/lock/victory/failure SFX with independent Master, Music, and SFX gain controls.
-- **Reliable Persistence**: Versioned `localStorage` save schema (`v1`) with corruption recovery and progress reset confirmation that preserves audio/display preferences.
-- **Responsive & Accessible**: Desktop, tablet, and mobile layouts with touch-friendly controls, keyboard navigation, ARIA live telemetry, reduced-motion support, and graphics quality presets.
+- **Spatial 2D Radial Wave Physics**: Evaluates `W(x,y,t) = Σ A·D(r)·τ(x,y,t)·sin(kr − ωt + φ)` across multiple radial emitters, 2D attenuating obstacles, moving specimens, and area-averaged target-region RMS stability metrics.
+- **20 Handcrafted 2D Chambers**:
+  - **Chambers 01–05 (Foundation)**: *Quiet the Fern Ripple*, *Twin Wave Introduction*, *The Phase Garden*, *Amplitude Balance*, *The First Bloom*.
+  - **Chambers 06–10 (Interference Engineering)**: *Dual Source Chamber*, *The Resonance Orchid*, *Crossing Frequencies*, *The Hidden Specimen*, *Three-Wave Balance*.
+  - **Chambers 11–15 (Spatial Challenges)**: *The Crystal Lotus*, *Obstacle Garden*, *Moving Specimen*, *Resonance Corridor*, *Four Emitter Protocol*.
+  - **Chambers 16–20 (Advanced Laboratory)**: *Frequency Storm*, *Split Resonance*, *Quantum Bloom*, *The Unstable Ecosystem*, *The Final Interferometer*.
+- **Complete 11-Screen Interface**: Main Menu with glowing glass botanical containment cylinder, 5×4 metallic Level Select grid with live 2D field preview, Chamber Intro briefing, 3-column Spatial 2D Gameplay Arena (with Reset, Undo, and Submit), Pause, Victory, Failure, Settings, Achievements, How-To-Play 2D sandbox, and responsive tablet/mobile layouts.
+- **Procedural Web Audio Engine**: Autoplay-safe AudioContext unlocking on user gesture, ambient botanical harmonic drone, and synthesized SFX with independent Master, Music, and SFX controls.
+- **Reliable Persistence**: Versioned `localStorage` save schema (`v1`) preserving unlocked chambers, best scores/times, stars, achievements, and preferences.
 
 ## Local Run Instructions
 
-### Prerequisites
-- Node.js 20+ (tested on v24.8.0) and npm
-
-### Install & Run Development Server
 ```bash
 npm install
 npm run dev
 ```
+
 Open the URL printed by Vite (default `http://localhost:5173`).
 
-### Build & Preview Production Bundle
 ```bash
+# Build & preview production bundle
 npm run build
 npm run preview
 ```
@@ -36,12 +32,13 @@ npm run preview
 ## Controls
 
 - **Phase Dial / Slider / Buttons**: Adjust emitter phase `φ` (`0°–355°`)
-- **Amplitude Slider / Buttons**: Adjust emitter amplitude `A`
-- **Position Slider / Canvas Drag**: Slide unlocked emitters along the optical rail
+- **Amplitude Slider / Buttons**: Adjust emitter amplitude (`0%–200%`)
+- **Frequency / 2D Position / Canvas Drag**: Adjust frequency `k` or drag unlocked emitter pods in 2D space
+- **Reset / Undo / Submit**: Revert calibration steps or submit calm target lock immediately
 - **Keyboard Shortcuts**:
-  - `1–4`: Switch active player emitter
-  - `←` / `→`: Adjust phase by `±5°` (hold `Shift` for `±15°`)
-  - `↑` / `↓`: Adjust amplitude by `±0.05` (hold `Shift` for `±0.20`)
+  - `1–4`: Switch active emitter
+  - `←` / `→`: Adjust phase by `±5°` (`Shift` for `±15°`)
+  - `↑` / `↓`: Adjust amplitude by `±5%` (`Shift` for `±20%`)
   - `Space`: Invert phase (`+180°`)
   - `R`: Restart chamber
   - `Esc` or `P`: Pause / Resume
@@ -49,12 +46,9 @@ npm run preview
 ## Automated Verification
 
 ```bash
-# Run unit & 20-level deterministic solvability tests
 npm test
-
-# Run Playwright E2E browser suites (with production preview running on port 4173)
 python tests/e2e_navigation.py
 python tests/e2e_gameplay.py
 ```
 
-See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for module details.
+See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) and [docs/CORRECTION_PLAN.md](./docs/CORRECTION_PLAN.md).
