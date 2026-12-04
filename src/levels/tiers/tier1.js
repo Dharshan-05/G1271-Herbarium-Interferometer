@@ -73,7 +73,7 @@ export const TIER_1_LEVELS = [
       { id: 'e1', label: 'Emitter A', isDisturbance: false, x: 50, direction: 'full', amplitude: 1.0, phaseDeg: 40, k: -0.08, omega: 3.2, lockAmplitude: true }
     ],
     payloads: [
-      { id: 'p1', label: 'Lotus Seed', startX: 38, targetX: 50, tolerance: 4.2, calmThreshold: 0.26, holdRequired: 1.7 }
+      { id: 'p1', label: 'Lotus Seed', startX: 42, targetX: 50, tolerance: 4.2, calmThreshold: 0.26, holdRequired: 1.7 }
     ],
     solution: [{ phase: 180 }]
   }),
@@ -91,7 +91,7 @@ export const TIER_1_LEVELS = [
       { id: 'e1', label: 'Emitter A', isDisturbance: false, x: 50, direction: 'full', amplitude: 0.7, phaseDeg: 90, k: -0.08, omega: 3.2, lockAmplitude: false }
     ],
     payloads: [
-      { id: 'p1', label: 'Bryophyte Core', startX: 48, targetX: 62, tolerance: 4.0, calmThreshold: 0.26, holdRequired: 1.75 }
+      { id: 'p1', label: 'Bryophyte Core', startX: 53, targetX: 62, tolerance: 4.0, calmThreshold: 0.26, holdRequired: 1.75 }
     ],
     solution: [{ amplitude: 1.2, phase: 290 }]
   })

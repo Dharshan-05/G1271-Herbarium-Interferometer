@@ -103,7 +103,7 @@ export const TIER_2_LEVELS = [
       { id: 'e1', label: 'Emitter A', isDisturbance: false, x: 50, direction: 'full', amplitude: 0.75, phaseDeg: 180, k: -0.08, omega: 3.2, lockAmplitude: false }
     ],
     payloads: [
-      { id: 'p1', label: 'Lotus Embryo', startX: 47, targetX: 35, tolerance: 3.6, calmThreshold: 0.24, holdRequired: 1.85 }
+      { id: 'p1', label: 'Lotus Embryo', startX: 42, targetX: 35, tolerance: 3.6, calmThreshold: 0.24, holdRequired: 1.85 }
     ],
     solution: [
       { amplitude: 1.15, phase: 45 }
