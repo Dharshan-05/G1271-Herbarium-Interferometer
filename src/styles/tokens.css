@@ -1,0 +1,50 @@
+:root {
+  /* Core Palette: Deep Botanical Obsidian & Bioluminescent Telemetry */
+  --bg-obsidian: #030706;
+  --bg-emerald-deep: #071611;
+  --bg-emerald-mid: #0c231b;
+  --surface-glass: rgba(9, 25, 19, 0.76);
+  --surface-glass-strong: rgba(7, 20, 15, 0.9);
+  --surface-elevated: rgba(14, 36, 28, 0.84);
+
+  /* Metallic Borders & Hairlines */
+  --border-metallic: rgba(124, 214, 174, 0.22);
+  --border-metallic-bright: rgba(46, 255, 150, 0.45);
+  --border-cyan: rgba(41, 242, 255, 0.36);
+  --border-alloy: #234136;
+
+  /* Spectral Accents */
+  --accent-neon: #2eff96;
+  --accent-neon-soft: rgba(46, 255, 150, 0.16);
+  --accent-cyan: #29f2ff;
+  --accent-cyan-soft: rgba(41, 242, 255, 0.14);
+  --accent-amber: #f5c451;
+  --accent-amber-soft: rgba(245, 196, 81, 0.16);
+  --accent-coral: #ff5c77;
+  --accent-coral-soft: rgba(255, 92, 119, 0.16);
+
+  /* Typography Ink */
+  --text-primary: #eaf7f0;
+  --text-secondary: #9ec0b1;
+  --text-muted: #5f8273;
+
+  /* Typography Families */
+  --font-sans: 'Space Grotesk', 'Aptos', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+
+  /* Radii & Spacing */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Shadows & Glows */
+  --shadow-chamber: 0 22px 60px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(173, 255, 214, 0.09);
+  --glow-neon: 0 0 18px rgba(46, 255, 150, 0.28);
+  --glow-cyan: 0 0 18px rgba(41, 242, 255, 0.26);
+
+  /* Transitions */
+  --ease-lab: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-med: 260ms;
+}
