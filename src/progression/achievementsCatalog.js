@@ -7,7 +7,7 @@ export const ACHIEVEMENT_CATALOG = [
   { id: 'intermediate_done', title: 'Resonance Technician', description: 'Complete all 5 Intermediate chambers.' },
   { id: 'advanced_done', title: 'Harmonic Specialist', description: 'Complete all 5 Advanced chambers.' },
   { id: 'master_botanist', title: 'Grand Interferometrist', description: 'Complete all 20 Herbarium chambers.' },
-  { id: 'perfect_cancel', title: 'Zero-Ripple Node', description: 'Achieve at least 97% destructive cancellation accuracy in any chamber.' },
+  { id: 'perfect_cancel', title: 'Zero-Ripple Node', description: 'Achieve at least 93% destructive cancellation accuracy in any chamber.' },
   { id: 'triple_star', title: 'Tri-Star Precision', description: 'Earn a 3-star rating on any chamber.' },
   { id: 'star_collector_30', title: 'Luminous Canopy', description: 'Collect 30 total stars across chambers.' },
   { id: 'star_collector_60', title: 'Full Herbarium Crown', description: 'Earn all 60 stars across all 20 chambers.' },

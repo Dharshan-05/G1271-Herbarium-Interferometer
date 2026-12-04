@@ -34,7 +34,7 @@ export class AchievementSystem {
     if ([11, 12, 13, 14, 15].every((id) => idsDone.has(id))) this.unlock('advanced_done');
     if (idsDone.size >= 20) this.unlock('master_botanist');
 
-    if (result.accuracy >= 97) this.unlock('perfect_cancel');
+    if (result.accuracy >= 93) this.unlock('perfect_cancel');
     if (result.stars >= 3) this.unlock('triple_star');
     if (totalStars >= 30) this.unlock('star_collector_30');
     if (totalStars >= 60) this.unlock('star_collector_60');
