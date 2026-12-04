@@ -1,22 +1,24 @@
-import { LEVEL_METADATA } from './levelCatalog.js';
+import { TIER_1_LEVELS } from './tiers/tier1.js';
+import { TIER_2_LEVELS } from './tiers/tier2.js';
+import { TIER_3_LEVELS } from './tiers/tier3.js';
+import { TIER_4_LEVELS } from './tiers/tier4.js';
 
 /**
- * Temporary base loader returning Level 1-style wave configuration until
- * Phase 5 populates all 20 custom chamber topologies.
+ * Complete 20-chamber catalog ordered from Chamber 01 to Chamber 20.
+ */
+export const ALL_LEVELS = [
+  ...TIER_1_LEVELS,
+  ...TIER_2_LEVELS,
+  ...TIER_3_LEVELS,
+  ...TIER_4_LEVELS
+];
+
+/**
+ * Retrieve a deep-cloned chamber configuration by numeric ID (1..20).
+ * @param {number} levelId
+ * @returns {object}
  */
 export function getLevelConfig(levelId) {
-  const meta = LEVEL_METADATA.find((m) => m.id === levelId) || LEVEL_METADATA[0];
-  return {
-    ...meta,
-    parTime: 24,
-    parMoves: 5,
-    emitters: [
-      { id: 'dist-1', label: 'Disturbance α', isDisturbance: true, x: 10, direction: 'full', amplitude: 1.0, phaseDeg: 0, k: 0.28, omega: 3.4 },
-      { id: 'em-1', label: 'Emitter A', isDisturbance: false, x: 10, direction: 'full', amplitude: 1.0, phaseDeg: 45, k: 0.28, omega: 3.4, lockAmplitude: false }
-    ],
-    obstacles: [],
-    payloads: [
-      { id: 'p-1', label: 'Fern Spore', startX: 56, targetX: 50, tolerance: 4.5, calmThreshold: 0.26 }
-    ]
-  };
+  const found = ALL_LEVELS.find((lvl) => lvl.id === levelId) || ALL_LEVELS[0];
+  return JSON.parse(JSON.stringify(found));
 }
