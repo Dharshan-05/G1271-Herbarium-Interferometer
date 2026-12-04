@@ -21,10 +21,10 @@ export class LevelSelectScreen {
     const { progress, currentLevelId } = this.store.get();
     this.selectedLevelId = Math.min(currentLevelId || 1, progress.unlockedLevel);
 
-    this.render(root);
+    this.render(root, true);
   }
 
-  render(root) {
+  render(root, animate = false) {
     const { progress } = this.store.get();
     const difficulties = ['All', DIFFICULTY.FUNDAMENTAL, DIFFICULTY.INTERMEDIATE, DIFFICULTY.ADVANCED, DIFFICULTY.EXPERT];
     const filtered =
@@ -38,7 +38,7 @@ export class LevelSelectScreen {
     const previewUnlocked = previewLevel.id <= progress.unlockedLevel;
 
     root.innerHTML = `
-      <div class="screen-container">
+      <div class="screen-container" style="${animate ? '' : 'animation:none;'}">
         <header class="screen-topbar">
           <div class="screen-topbar-title">
             <button id="btn-back-menu" class="btn btn-sm" type="button">Back to Menu</button>

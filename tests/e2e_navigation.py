@@ -46,6 +46,7 @@ def main():
         assert page.locator(".level-card").count() == 5, "Expected 5 Expert level cards"
         page.click('[data-filter="All"]')
         assert page.locator(".level-card").count() == 20
+        page.wait_for_timeout(120)
         if SCREENSHOT_DIR:
             page.screenshot(path=os.path.join(SCREENSHOT_DIR, "02_level_select.png"))
         page.click("#btn-back-menu")

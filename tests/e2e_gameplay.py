@@ -63,6 +63,7 @@ def main():
         page.fill("#slider-phase", "120")
         page.dispatch_event("#slider-phase", "input")
         page.dispatch_event("#slider-phase", "change")
+        page.wait_for_timeout(100)
         assert int(page.locator("#hud-moves").inner_text()) >= 1
         page.click("#btn-hud-reset")
         page.wait_for_timeout(120)
