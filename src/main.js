@@ -6,32 +6,67 @@ import './styles/controls.css';
 import './styles/screens.css';
 import './styles/responsive.css';
 
-import { SCREENS } from './config/constants.js';
+import { GRAPHICS_QUALITY, OVERLAYS, SCREENS } from './config/constants.js';
 import { EventBus } from './core/EventBus.js';
 import { StateStore } from './core/StateStore.js';
 import { SceneManager } from './core/SceneManager.js';
+import { BotanicalBackdrop } from './ui/BotanicalBackdrop.js';
+import { ToastManager } from './ui/ToastManager.js';
+
+import { MainMenuScreen } from './screens/MainMenuScreen.js';
+import { LevelSelectScreen } from './screens/LevelSelectScreen.js';
+import { GameplayScreen } from './screens/GameplayScreen.js';
+import { SettingsScreen } from './screens/SettingsScreen.js';
+import { AchievementsScreen } from './screens/AchievementsScreen.js';
+import { HowToPlayScreen } from './screens/HowToPlayScreen.js';
+import { PauseOverlay } from './screens/PauseOverlay.js';
+import { LevelCompleteOverlay } from './screens/LevelCompleteOverlay.js';
+import { GameOverOverlay } from './screens/GameOverOverlay.js';
+import { ResetConfirmOverlay } from './screens/ResetConfirmOverlay.js';
+
+function applyDisplayPreferences(settings) {
+  document.body.classList.toggle('reduced-motion', Boolean(settings.reducedMotion));
+  document.body.classList.toggle('gfx-low', settings.graphicsQuality === GRAPHICS_QUALITY.LOW);
+}
 
 /**
- * Bootstrap application singletons and mount the initial laboratory shell.
+ * Bootstrap application singletons, register all screens and modals,
+ * and mount the laboratory shell.
  */
 function bootstrap() {
   const eventBus = new EventBus();
   const store = new StateStore(eventBus);
+
   const screenRoot = document.getElementById('screen-root');
   const overlayRoot = document.getElementById('overlay-root');
-  const sceneManager = new SceneManager(eventBus, store, screenRoot, overlayRoot);
+  const toastRoot = document.getElementById('toast-root');
+  const bgCanvas = document.getElementById('bg-lab-canvas');
 
-  // Temporary placeholder screen until Phase 3 mounts full screens
-  sceneManager.registerScreen(SCREENS.MAIN_MENU, {
-    mount(root) {
-      root.innerHTML = `<section class="panel-glass" style="margin:auto;padding:2rem;text-align:center;">
-        <h1>G1271 – Herbarium Interferometer</h1>
-        <p>Laboratory core initialized.</p>
-      </section>`;
-    },
-    unmount() {}
+  const sceneManager = new SceneManager(eventBus, store, screenRoot, overlayRoot);
+  const backdrop = new BotanicalBackdrop(bgCanvas, store);
+  new ToastManager(toastRoot, eventBus);
+
+  const deps = { sceneManager, store, eventBus };
+
+  sceneManager.registerScreen(SCREENS.MAIN_MENU, new MainMenuScreen(deps));
+  sceneManager.registerScreen(SCREENS.LEVEL_SELECT, new LevelSelectScreen(deps));
+  sceneManager.registerScreen(SCREENS.GAMEPLAY, new GameplayScreen(deps));
+  sceneManager.registerScreen(SCREENS.SETTINGS, new SettingsScreen(deps));
+  sceneManager.registerScreen(SCREENS.ACHIEVEMENTS, new AchievementsScreen(deps));
+  sceneManager.registerScreen(SCREENS.HOW_TO_PLAY, new HowToPlayScreen(deps));
+
+  sceneManager.registerOverlay(OVERLAYS.PAUSE, new PauseOverlay(deps));
+  sceneManager.registerOverlay(OVERLAYS.LEVEL_COMPLETE, new LevelCompleteOverlay(deps));
+  sceneManager.registerOverlay(OVERLAYS.GAME_OVER, new GameOverOverlay(deps));
+  sceneManager.registerOverlay(OVERLAYS.RESET_CONFIRM, new ResetConfirmOverlay(deps));
+
+  applyDisplayPreferences(store.get().settings);
+  eventBus.on('settings:changed', (settings) => {
+    applyDisplayPreferences(settings);
+    backdrop.resize();
   });
 
+  backdrop.start();
   sceneManager.navigate(SCREENS.MAIN_MENU);
 }
 
