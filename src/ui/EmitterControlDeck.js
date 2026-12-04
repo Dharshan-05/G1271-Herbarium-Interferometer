@@ -78,6 +78,8 @@ export class EmitterControlDeck {
             aria-valuemin="0"
             aria-valuemax="355"
             aria-valuenow="${emitter.phaseDeg}"
+            aria-valuetext="${emitter.phaseDeg} degrees"
+            aria-disabled="${emitter.lockPhase}"
           >
             <div
               id="phase-dial-needle"
@@ -285,7 +287,10 @@ export class EmitterControlDeck {
 
     if (phaseSlider) phaseSlider.value = String(emitter.phaseDeg);
     if (needle) needle.style.transform = `translate(-50%, 0) rotate(${emitter.phaseDeg - 90}deg)`;
-    if (dial) dial.setAttribute('aria-valuenow', String(emitter.phaseDeg));
+    if (dial) {
+      dial.setAttribute('aria-valuenow', String(emitter.phaseDeg));
+      dial.setAttribute('aria-valuetext', `${emitter.phaseDeg} degrees`);
+    }
     if (phaseBadge && !emitter.lockPhase) {
       const rad = ((emitter.phaseDeg * Math.PI) / 180).toFixed(2);
       phaseBadge.textContent = `${emitter.phaseDeg}° · ${rad} rad`;
