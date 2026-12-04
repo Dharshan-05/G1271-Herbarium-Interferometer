@@ -47,7 +47,7 @@ export class LevelCompleteOverlay {
           </div>
           <div class="summary-stat">
             <span class="telemetry-label">Adjustments</span>
-            <span class="telemetry-value">${moves} moves</span>
+            <span class="telemetry-value">${moves} ${moves === 1 ? 'move' : 'moves'}</span>
           </div>
         </div>
 

@@ -44,7 +44,7 @@ export class ChamberRenderer {
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
     const padX = Math.max(24, Math.min(44, this.width * 0.045));
-    const padY = 22;
+    const padY = 30;
     const w = Math.max(120, this.width - padX * 2);
     const h = Math.max(120, this.height - padY * 2);
     this.viewport = {
@@ -80,7 +80,7 @@ export class ChamberRenderer {
     const rect = this.canvas.getBoundingClientRect();
     const lx = clientX - rect.left;
     const ly = clientY - rect.top;
-    const py = this.viewport.y + this.viewport.h - 26;
+    const py = this.viewport.y + this.viewport.h - 28;
 
     for (let i = 0; i < playerEmitters.length; i += 1) {
       const px = this.entityRenderer.toPxX(playerEmitters[i].x, this.viewport);

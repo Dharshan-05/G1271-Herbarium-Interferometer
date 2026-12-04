@@ -105,8 +105,8 @@ export class EntityRenderer {
 
   renderEmitters(ctx, viewport, emitters, simTime, selectedPlayerEmitterIndex) {
     let playerIdx = 0;
-    const topY = viewport.y + 30;
-    const botY = viewport.y + viewport.h - 26;
+    const topY = viewport.y + 34;
+    const botY = viewport.y + viewport.h - 28;
 
     for (const em of emitters) {
       const px = this.toPxX(em.x, viewport);
