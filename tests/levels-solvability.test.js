@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { ALL_LEVELS, getLevelConfig } from '../src/levels/levels.js';
 import { SimulationEngine } from '../src/physics/SimulationEngine.js';
 
-describe('All 20 Herbarium Interferometer chambers', () => {
-  it('contains exactly 20 sequentially numbered unique chambers', () => {
+describe('All 20 spatial 2D Herbarium Interferometer chambers', () => {
+  it('contains exactly 20 sequentially numbered unique chambers with 2D specimens', () => {
     assert.equal(ALL_LEVELS.length, 20);
     ALL_LEVELS.forEach((lvl, idx) => {
       assert.equal(lvl.id, idx + 1);
       assert.ok(lvl.name.length > 0);
+      assert.ok(lvl.specimens.length > 0);
       assert.ok(lvl.solution.length > 0);
     });
   });
@@ -31,6 +32,10 @@ describe('All 20 Herbarium Interferometer chambers', () => {
       const sim = new SimulationEngine(cfg);
 
       cfg.solution.forEach((sol, idx) => {
+        if (sol.frequency !== undefined) {
+          sim.adjustEmitter(idx, 'frequency', sol.frequency);
+          sim.commitGesture();
+        }
         if (sol.amplitude !== undefined) {
           sim.adjustEmitter(idx, 'amplitude', sol.amplitude);
           sim.commitGesture();
@@ -40,12 +45,12 @@ describe('All 20 Herbarium Interferometer chambers', () => {
           sim.commitGesture();
         }
         if (sol.position !== undefined) {
-          sim.adjustEmitter(idx, 'position', sol.position);
+          sim.adjustEmitter(idx, 'position', sol.position[0], sol.position[1]);
           sim.commitGesture();
         }
       });
 
-      for (let step = 0; step < 60 * 25; step += 1) {
+      for (let step = 0; step < 60 * 20; step += 1) {
         sim.fixedStep(1 / 60);
         if (sim.status !== 'running') break;
       }
@@ -55,7 +60,7 @@ describe('All 20 Herbarium Interferometer chambers', () => {
         'won',
         `Chamber ${cfg.id} (${cfg.name}) failed to win: status=${sim.status}, reason=${sim.failureReason}`
       );
-      assert.ok(sim.cancellationPercent >= 78, `Expected >=78% cancellation on Chamber ${cfg.id}`);
+      assert.ok(sim.cancellationPercent >= 80, `Expected >=80% cancellation on Chamber ${cfg.id}, got ${sim.cancellationPercent}`);
     }
   });
 
