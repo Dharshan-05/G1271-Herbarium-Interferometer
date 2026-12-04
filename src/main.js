@@ -16,6 +16,9 @@ import { AudioEngine } from './audio/AudioEngine.js';
 import { LabAmbience } from './audio/LabAmbience.js';
 import { SoundEffects } from './audio/SoundEffects.js';
 import { ParticleSystem } from './fx/ParticleSystem.js';
+import { SaveSystem } from './persistence/SaveSystem.js';
+import { ProgressionManager } from './progression/ProgressionManager.js';
+import { AchievementSystem } from './progression/AchievementSystem.js';
 
 import { MainMenuScreen } from './screens/MainMenuScreen.js';
 import { LevelSelectScreen } from './screens/LevelSelectScreen.js';
@@ -40,6 +43,13 @@ function applyDisplayPreferences(settings) {
 function bootstrap() {
   const eventBus = new EventBus();
   const store = new StateStore(eventBus);
+  const saveSystem = new SaveSystem();
+  const saved = saveSystem.load();
+  store.updateSettings(saved.settings);
+  store.setProgress(saved.progress);
+
+  new ProgressionManager(store, eventBus, saveSystem);
+  new AchievementSystem(store, eventBus, saveSystem);
 
   const screenRoot = document.getElementById('screen-root');
   const overlayRoot = document.getElementById('overlay-root');
