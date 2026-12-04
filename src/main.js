@@ -12,6 +12,10 @@ import { StateStore } from './core/StateStore.js';
 import { SceneManager } from './core/SceneManager.js';
 import { BotanicalBackdrop } from './ui/BotanicalBackdrop.js';
 import { ToastManager } from './ui/ToastManager.js';
+import { AudioEngine } from './audio/AudioEngine.js';
+import { LabAmbience } from './audio/LabAmbience.js';
+import { SoundEffects } from './audio/SoundEffects.js';
+import { ParticleSystem } from './fx/ParticleSystem.js';
 
 import { MainMenuScreen } from './screens/MainMenuScreen.js';
 import { LevelSelectScreen } from './screens/LevelSelectScreen.js';
@@ -44,9 +48,13 @@ function bootstrap() {
 
   const sceneManager = new SceneManager(eventBus, store, screenRoot, overlayRoot);
   const backdrop = new BotanicalBackdrop(bgCanvas, store);
+  const audioEngine = new AudioEngine(store, eventBus);
+  new LabAmbience(audioEngine, eventBus);
+  new SoundEffects(audioEngine, eventBus);
+  const particles = new ParticleSystem(eventBus, store);
   new ToastManager(toastRoot, eventBus);
 
-  const deps = { sceneManager, store, eventBus };
+  const deps = { sceneManager, store, eventBus, particles };
 
   sceneManager.registerScreen(SCREENS.MAIN_MENU, new MainMenuScreen(deps));
   sceneManager.registerScreen(SCREENS.LEVEL_SELECT, new LevelSelectScreen(deps));
