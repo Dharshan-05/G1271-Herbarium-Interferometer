@@ -18,6 +18,9 @@ export class ToastManager {
    */
   show({ title, message = '', tone = 'neon', durationMs = 3400 }) {
     if (!this.root) return;
+    while (this.root.children.length >= 3) {
+      this.root.firstElementChild?.remove();
+    }
     const item = document.createElement('div');
     item.className = 'toast-item';
     const borderColors = {
