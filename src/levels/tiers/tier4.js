@@ -69,10 +69,10 @@ export const TIER_4_LEVELS = [
     parMoves: 7,
     timeLimit: 34,
     emitters: [
-      { id: 'd1', label: 'Thermal Surge α', isDisturbance: true, x: 12, direction: 'full', amplitude: 1.15, phaseDeg: 70, k: 0.22, omega: 3.3 },
-      { id: 'd2', label: 'Thermal Surge β', isDisturbance: true, x: 88, direction: 'full', amplitude: 0.9, phaseDeg: 305, k: -0.26, omega: 3.5 },
-      { id: 'e1', label: 'Emitter A', isDisturbance: false, x: 12, direction: 'full', amplitude: 0.7, phaseDeg: 70, k: 0.22, omega: 3.3, lockAmplitude: false },
-      { id: 'e2', label: 'Emitter B', isDisturbance: false, x: 88, direction: 'full', amplitude: 0.9, phaseDeg: 305, k: -0.26, omega: 3.5, lockAmplitude: true }
+      { id: 'd1', label: 'Thermal Surge α', isDisturbance: true, x: 12, direction: 'full', amplitude: 1.15, phaseDeg: 70, k: 0.22, omega: 3.2 },
+      { id: 'd2', label: 'Thermal Surge β', isDisturbance: true, x: 88, direction: 'full', amplitude: 0.9, phaseDeg: 305, k: -0.26, omega: 4.9 },
+      { id: 'e1', label: 'Emitter A', isDisturbance: false, x: 12, direction: 'full', amplitude: 0.7, phaseDeg: 70, k: 0.22, omega: 3.2, lockAmplitude: false },
+      { id: 'e2', label: 'Emitter B', isDisturbance: false, x: 88, direction: 'full', amplitude: 0.9, phaseDeg: 305, k: -0.26, omega: 4.9, lockAmplitude: true }
     ],
     payloads: [
       { id: 'p1', label: 'Ginkgo Spore', startX: 54, targetX: 50, tolerance: 3.4, calmThreshold: 0.22, holdRequired: 1.85 }
