@@ -1,20 +1,12 @@
 import { PHYSICS_DEFAULTS } from '../config/constants.js';
-import { normalizeDegrees } from '../physics/WaveMath.js';
+import { normalizeDegrees } from '../physics/SpatialWaveMath.js';
 
 /**
- * Interactive emitter calibration deck featuring emitter selection tabs,
- * draggable rotary phase dial, precision sliders, fine step controls,
- * and live payload equilibrium bars.
+ * Right-panel Emitter Control Deck matching Reference 3:
+ * Emitter selection, phase dial/slider, amplitude slider (%), optional frequency
+ * and 2D position controls when unlocked, lock explanations, and live specimen telemetry.
  */
 export class EmitterControlDeck {
-  /**
-   * @param {object} opts
-   * @param {HTMLElement} opts.tabsEl
-   * @param {HTMLElement} opts.bodyEl
-   * @param {() => import('../physics/SimulationEngine.js').SimulationEngine} opts.getSim
-   * @param {() => number} opts.getSelectedIndex
-   * @param {(index: number) => void} opts.onSelectIndex
-   */
   constructor({ tabsEl, bodyEl, getSim, getSelectedIndex, onSelectIndex }) {
     this.tabsEl = tabsEl;
     this.bodyEl = bodyEl;
@@ -24,9 +16,6 @@ export class EmitterControlDeck {
     this._dialCleanup = null;
   }
 
-  /**
-   * Rebuild the emitter tabs and control widgets for the currently selected emitter.
-   */
   render() {
     this.cleanupDial();
     const sim = this.getSim();
@@ -43,7 +32,7 @@ export class EmitterControlDeck {
         type="button"
         class="tab-btn ${idx === selectedIdx ? 'is-active' : ''}"
         data-emitter-idx="${idx}"
-      >${em.label}</button>`
+      >● ${em.label}</button>`
       )
       .join('');
 
@@ -58,14 +47,16 @@ export class EmitterControlDeck {
       return;
     }
 
-    const phaseRad = ((emitter.phaseDeg * Math.PI) / 180).toFixed(2);
+    const ampPct = Math.round(emitter.amplitude * 100);
+    const hasLockedControls =
+      emitter.lockPhase || emitter.lockAmplitude || (emitter.lockFrequency && emitter.lockPosition);
 
     this.bodyEl.innerHTML = `
       <div class="control-card">
         <div class="control-header">
-          <span class="section-heading">Phase Offset (φ)</span>
-          <span class="badge ${emitter.lockPhase ? 'badge-amber' : 'badge-cyan'}">
-            ${emitter.lockPhase ? 'Hardware Locked' : `${emitter.phaseDeg}° · ${phaseRad} rad`}
+          <span class="section-heading">Phase (φ)</span>
+          <span id="readout-phase" class="badge ${emitter.lockPhase ? 'badge-amber' : 'badge-cyan'}">
+            ${emitter.lockPhase ? `Locked (${emitter.phaseDeg}°)` : `${emitter.phaseDeg}°`}
           </span>
         </div>
         <div class="phase-dial-row">
@@ -87,7 +78,7 @@ export class EmitterControlDeck {
               style="transform: translate(-50%, 0) rotate(${emitter.phaseDeg - 90}deg);"
             ></div>
           </div>
-          <div style="flex:1;display:flex;flex-direction:column;gap:0.45rem;">
+          <div style="flex:1;display:flex;flex-direction:column;gap:0.4rem;">
             <input
               id="slider-phase"
               class="input-range"
@@ -103,7 +94,6 @@ export class EmitterControlDeck {
               <button class="btn btn-sm" data-phase-delta="-15" type="button" ${emitter.lockPhase ? 'disabled' : ''}>-15°</button>
               <button class="btn btn-sm" data-phase-delta="-5" type="button" ${emitter.lockPhase ? 'disabled' : ''}>-5°</button>
               <button class="btn btn-sm" data-phase-delta="5" type="button" ${emitter.lockPhase ? 'disabled' : ''}>+5°</button>
-              <button class="btn btn-sm" data-phase-delta="15" type="button" ${emitter.lockPhase ? 'disabled' : ''}>+15°</button>
               <button class="btn btn-sm btn-cyan" data-phase-delta="180" type="button" ${emitter.lockPhase ? 'disabled' : ''}>+180°</button>
             </div>
           </div>
@@ -112,9 +102,9 @@ export class EmitterControlDeck {
 
       <div class="control-card">
         <div class="control-header">
-          <span class="section-heading">Amplitude (A)</span>
+          <span class="section-heading">Amplitude</span>
           <span id="readout-amp" class="badge ${emitter.lockAmplitude ? 'badge-amber' : 'badge-neon'}">
-            ${emitter.lockAmplitude ? `Locked (${emitter.amplitude.toFixed(2)})` : emitter.amplitude.toFixed(2)}
+            ${emitter.lockAmplitude ? `Locked (${ampPct}%)` : `${ampPct}%`}
           </span>
         </div>
         <input
@@ -129,31 +119,46 @@ export class EmitterControlDeck {
           aria-label="Emitter amplitude"
         />
         <div class="step-buttons">
-          <button class="btn btn-sm" data-amp-delta="-0.25" type="button" ${emitter.lockAmplitude ? 'disabled' : ''}>-0.25</button>
-          <button class="btn btn-sm" data-amp-delta="-0.05" type="button" ${emitter.lockAmplitude ? 'disabled' : ''}>-0.05</button>
-          <button class="btn btn-sm" data-amp-delta="0.05" type="button" ${emitter.lockAmplitude ? 'disabled' : ''}>+0.05</button>
-          <button class="btn btn-sm" data-amp-delta="0.25" type="button" ${emitter.lockAmplitude ? 'disabled' : ''}>+0.25</button>
+          <button class="btn btn-sm" data-amp-delta="-0.25" type="button" ${emitter.lockAmplitude ? 'disabled' : ''}>-25%</button>
+          <button class="btn btn-sm" data-amp-delta="-0.05" type="button" ${emitter.lockAmplitude ? 'disabled' : ''}>-5%</button>
+          <button class="btn btn-sm" data-amp-delta="0.05" type="button" ${emitter.lockAmplitude ? 'disabled' : ''}>+5%</button>
+          <button class="btn btn-sm" data-amp-delta="0.25" type="button" ${emitter.lockAmplitude ? 'disabled' : ''}>+25%</button>
         </div>
       </div>
+
+      ${
+        !emitter.lockFrequency
+          ? `
+        <div class="control-card">
+          <div class="control-header">
+            <span class="section-heading">Wave Frequency (k)</span>
+            <span id="readout-freq" class="font-mono">${emitter.k.toFixed(2)}</span>
+          </div>
+          <input
+            id="slider-freq"
+            class="input-range"
+            type="range"
+            min="${emitter.minK}"
+            max="${emitter.maxK}"
+            step="0.01"
+            value="${emitter.k}"
+            aria-label="Wave frequency k"
+          />
+        </div>
+      `
+          : ''
+      }
 
       ${
         !emitter.lockPosition
           ? `
         <div class="control-card">
           <div class="control-header">
-            <span class="section-heading">Emitter Position (x)</span>
-            <span id="readout-pos" class="font-mono">${emitter.x.toFixed(1)}</span>
+            <span class="section-heading">2D Emitter Position</span>
+            <span id="readout-pos" class="font-mono">${emitter.x.toFixed(0)}, ${emitter.y.toFixed(0)}</span>
           </div>
-          <input
-            id="slider-pos"
-            class="input-range"
-            type="range"
-            min="${emitter.minX}"
-            max="${emitter.maxX}"
-            step="1"
-            value="${emitter.x}"
-            aria-label="Emitter horizontal position"
-          />
+          <input id="slider-pos-x" class="input-range" type="range" min="${emitter.minX}" max="${emitter.maxX}" step="1" value="${emitter.x}" aria-label="Emitter X position" />
+          <input id="slider-pos-y" class="input-range" type="range" min="${emitter.minY}" max="${emitter.maxY}" step="1" value="${emitter.y}" aria-label="Emitter Y position" />
         </div>
       `
           : ''
@@ -164,9 +169,9 @@ export class EmitterControlDeck {
           ? `
         <div class="control-card">
           <div class="control-header">
-            <span>Emitter Active</span>
+            <span>Emitter Power</span>
             <button id="btn-toggle-emitter" class="btn btn-sm ${emitter.enabled ? 'btn-primary' : ''}" type="button">
-              ${emitter.enabled ? 'Online' : 'Standby'}
+              ${emitter.enabled ? 'Active' : 'Standby'}
             </button>
           </div>
         </div>
@@ -174,7 +179,13 @@ export class EmitterControlDeck {
           : ''
       }
 
-      <div id="payload-telemetry-list" class="control-card" aria-label="Specimen Equilibrium Telemetry"></div>
+      ${
+        hasLockedControls && (emitter.lockPhase || emitter.lockAmplitude)
+          ? `<div class="muted-copy" style="font-size:0.75rem;padding:0 0.2rem;">ℹ ${emitter.lockReason}</div>`
+          : ''
+      }
+
+      <div id="payload-telemetry-list" class="control-card" aria-label="Specimen Stability Telemetry"></div>
     `;
 
     this.bindControlEvents(selectedIdx, emitter);
@@ -185,7 +196,9 @@ export class EmitterControlDeck {
     const sim = this.getSim();
     const phaseSlider = this.bodyEl.querySelector('#slider-phase');
     const ampSlider = this.bodyEl.querySelector('#slider-amp');
-    const posSlider = this.bodyEl.querySelector('#slider-pos');
+    const freqSlider = this.bodyEl.querySelector('#slider-freq');
+    const posXSlider = this.bodyEl.querySelector('#slider-pos-x');
+    const posYSlider = this.bodyEl.querySelector('#slider-pos-y');
     const dial = this.bodyEl.querySelector('#phase-dial');
 
     phaseSlider?.addEventListener('input', () => {
@@ -200,11 +213,23 @@ export class EmitterControlDeck {
     });
     ampSlider?.addEventListener('change', () => sim.commitGesture());
 
-    posSlider?.addEventListener('input', () => {
-      sim.adjustEmitter(selectedIdx, 'position', Number(posSlider.value));
+    freqSlider?.addEventListener('input', () => {
+      sim.adjustEmitter(selectedIdx, 'frequency', Number(freqSlider.value));
       this.syncWidgets(emitter);
     });
-    posSlider?.addEventListener('change', () => sim.commitGesture());
+    freqSlider?.addEventListener('change', () => sim.commitGesture());
+
+    posXSlider?.addEventListener('input', () => {
+      sim.adjustEmitter(selectedIdx, 'position', Number(posXSlider.value), emitter.y);
+      this.syncWidgets(emitter);
+    });
+    posXSlider?.addEventListener('change', () => sim.commitGesture());
+
+    posYSlider?.addEventListener('input', () => {
+      sim.adjustEmitter(selectedIdx, 'position', emitter.x, Number(posYSlider.value));
+      this.syncWidgets(emitter);
+    });
+    posYSlider?.addEventListener('change', () => sim.commitGesture());
 
     this.bodyEl.querySelectorAll('[data-phase-delta]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -230,7 +255,6 @@ export class EmitterControlDeck {
       this.render();
     });
 
-    // Pointer-draggable rotary phase dial
     if (dial && !emitter.lockPhase) {
       let dragging = false;
       const applyPointer = (clientX, clientY) => {
@@ -272,17 +296,17 @@ export class EmitterControlDeck {
     }
   }
 
-  /**
-   * Synchronize slider and dial visuals without rebuilding DOM nodes during drag.
-   */
   syncWidgets(emitter) {
     const phaseSlider = this.bodyEl.querySelector('#slider-phase');
     const needle = this.bodyEl.querySelector('#phase-dial-needle');
     const dial = this.bodyEl.querySelector('#phase-dial');
-    const phaseBadge = this.bodyEl.querySelector('.control-card .badge');
+    const phaseBadge = this.bodyEl.querySelector('#readout-phase');
     const ampSlider = this.bodyEl.querySelector('#slider-amp');
     const ampReadout = this.bodyEl.querySelector('#readout-amp');
-    const posSlider = this.bodyEl.querySelector('#slider-pos');
+    const freqSlider = this.bodyEl.querySelector('#slider-freq');
+    const freqReadout = this.bodyEl.querySelector('#readout-freq');
+    const posXSlider = this.bodyEl.querySelector('#slider-pos-x');
+    const posYSlider = this.bodyEl.querySelector('#slider-pos-y');
     const posReadout = this.bodyEl.querySelector('#readout-pos');
 
     if (phaseSlider) phaseSlider.value = String(emitter.phaseDeg);
@@ -291,50 +315,46 @@ export class EmitterControlDeck {
       dial.setAttribute('aria-valuenow', String(emitter.phaseDeg));
       dial.setAttribute('aria-valuetext', `${emitter.phaseDeg} degrees`);
     }
-    if (phaseBadge && !emitter.lockPhase) {
-      const rad = ((emitter.phaseDeg * Math.PI) / 180).toFixed(2);
-      phaseBadge.textContent = `${emitter.phaseDeg}° · ${rad} rad`;
-    }
+    if (phaseBadge && !emitter.lockPhase) phaseBadge.textContent = `${emitter.phaseDeg}°`;
     if (ampSlider) ampSlider.value = String(emitter.amplitude);
-    if (ampReadout && !emitter.lockAmplitude) ampReadout.textContent = emitter.amplitude.toFixed(2);
-    if (posSlider) posSlider.value = String(emitter.x);
-    if (posReadout) posReadout.textContent = emitter.x.toFixed(1);
+    if (ampReadout && !emitter.lockAmplitude) ampReadout.textContent = `${Math.round(emitter.amplitude * 100)}%`;
+    if (freqSlider) freqSlider.value = String(emitter.k);
+    if (freqReadout) freqReadout.textContent = emitter.k.toFixed(2);
+    if (posXSlider) posXSlider.value = String(emitter.x);
+    if (posYSlider) posYSlider.value = String(emitter.y);
+    if (posReadout) posReadout.textContent = `${emitter.x.toFixed(0)}, ${emitter.y.toFixed(0)}`;
   }
 
-  /**
-   * Refresh live specimen position, RMS ripple, and lock bars each frame.
-   */
   updateDynamicReadouts() {
     const sim = this.getSim();
     const listEl = this.bodyEl.querySelector('#payload-telemetry-list');
     if (!sim || !listEl) return;
 
-    listEl.innerHTML = sim.payloads
-      .map((p) => {
-        const lockPct = Math.round(p.getLockRatio() * 100);
-        const offset = (p.x - p.targetX).toFixed(1);
-        const stateText = p.isLocked
+    listEl.innerHTML = sim.specimens
+      .map((sp) => {
+        const lockPct = Math.round(sp.getLockRatio() * 100);
+        const stateText = sp.isLocked
           ? 'Locked'
-          : p.inTargetZone && p.isCalm
+          : sp.inTargetZone && sp.isCalm
           ? `Stabilizing ${lockPct}%`
-          : p.isCalm
-          ? 'Centering...'
-          : 'High Ripple';
-        const badgeCls = p.isLocked
+          : sp.isCalm
+          ? 'Centering'
+          : 'Unstable';
+        const badgeCls = sp.isLocked
           ? 'badge-neon'
-          : p.inTargetZone && p.isCalm
+          : sp.inTargetZone && sp.isCalm
           ? 'badge-cyan'
           : 'badge-amber';
 
         return `
-          <div style="display:flex;flex-direction:column;gap:0.3rem;">
+          <div style="display:flex;flex-direction:column;gap:0.28rem;">
             <div class="control-header">
-              <span style="font-size:0.82rem;font-weight:600;">${p.label}</span>
+              <span style="font-size:0.8rem;font-weight:600;">${sp.name}</span>
               <span class="badge ${badgeCls}">${stateText}</span>
             </div>
-            <div class="control-header muted-copy" style="font-size:0.75rem;">
-              <span>Δx: ${offset}</span>
-              <span>Ripple RMS: ${p.localRms.toFixed(2)} / ${p.calmThreshold.toFixed(2)}</span>
+            <div class="control-header muted-copy" style="font-size:0.74rem;">
+              <span>Stability: ${Math.round(sp.stabilityPercent)}%</span>
+              <span>RMS ${sp.regionRms.toFixed(2)} / ${sp.calmThreshold.toFixed(2)}</span>
             </div>
             <div style="height:6px;border-radius:999px;background:rgba(124,214,174,0.14);overflow:hidden;">
               <div style="height:100%;width:${lockPct}%;background:linear-gradient(90deg,var(--accent-cyan),var(--accent-neon));"></div>

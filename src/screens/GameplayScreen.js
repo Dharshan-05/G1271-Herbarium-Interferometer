@@ -1,14 +1,19 @@
-import { OVERLAYS, SCREENS } from '../config/constants.js';
+import { GAME_META, OVERLAYS, SCREENS } from '../config/constants.js';
 import { getLevelConfig } from '../levels/levels.js';
+import { ScoringEngine } from '../physics/ScoringEngine.js';
 import { SimulationEngine } from '../physics/SimulationEngine.js';
-import { ChamberRenderer } from '../render/ChamberRenderer.js';
+import { drawContainmentVessel } from '../render/BotanicalSpecimenRenderer.js';
+import { SpatialWaveRenderer } from '../render/SpatialWaveRenderer.js';
 import { EmitterControlDeck } from '../ui/EmitterControlDeck.js';
+import { iconPause, iconReset, iconSound, iconStar, renderEmblem } from '../ui/Icons.js';
 import { InputController } from '../ui/InputController.js';
-import { iconPause, iconReset, iconSound } from '../ui/Icons.js';
 
 /**
- * Primary gameplay screen coordinating the real-time wave interference simulation,
- * chamber canvas rendering, telemetry HUD, emitter control deck, and win/loss flow.
+ * Spatial 2D Gameplay Screen matching Reference 3:
+ * - Top HUD: Emblem, Level X/20, Projected Stars, Timer, Moves, Pause, Sound, Settings
+ * - Left Panel: Objective, Live Mini Specimen Terrarium, Disturbance/Threshold, Hints, Reset & Undo
+ * - Center: Dominant 2D Spatial Wave Arena + Legend & Lock Status Bar
+ * - Right Panel: Emitter Selection, Phase/Amplitude/Freq/Pos Controls, Submit CTA
  */
 export class GameplayScreen {
   constructor({ sceneManager, store, eventBus, particles = null }) {
@@ -41,28 +46,32 @@ export class GameplayScreen {
     this.sim = new SimulationEngine(levelConfig, this.eventBus);
     this.eventBus.emit('sim:started', { levelId: this.levelId });
 
+    const primarySpec = this.sim.specimens[0] || { name: 'Fern Spore', species: 'fern', calmThreshold: 0.24 };
     const { muted } = this.store.get().settings;
     const movesDisplay = levelConfig.moveLimit ? `0 / ${levelConfig.moveLimit}` : '0';
 
     root.innerHTML = `
       <div class="gameplay-shell">
         <header class="panel-glass gameplay-hud-top" aria-label="Chamber Telemetry">
-          <div style="display:flex;align-items:center;gap:0.75rem;">
-            <span class="badge badge-cyan">${levelConfig.code}</span>
+          <div style="display:flex;align-items:center;gap:0.65rem;">
+            ${renderEmblem(32)}
             <div>
-              <strong style="font-size:0.98rem;">${levelConfig.name}</strong>
-              <div class="muted-copy" style="font-size:0.76rem;">${levelConfig.difficulty}</div>
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <span class="badge badge-cyan font-mono">LEVEL ${levelConfig.id} / ${GAME_META.totalLevels}</span>
+                <strong style="font-size:0.94rem;">${levelConfig.name}</strong>
+              </div>
+              <div class="muted-copy" style="font-size:0.74rem;">${levelConfig.difficulty} · ${primarySpec.name}</div>
             </div>
           </div>
 
           <div class="hud-metrics">
             <div class="hud-metric-item">
-              <span class="telemetry-label">Score</span>
-              <span id="hud-score" class="telemetry-value">0</span>
+              <span class="telemetry-label">Stars</span>
+              <span id="hud-stars" class="star-row">${[1, 2, 3].map((n) => iconStar(n <= 3, 14)).join('')}</span>
             </div>
             <div class="hud-metric-item">
-              <span class="telemetry-label">Cancellation</span>
-              <span id="hud-cancel" class="telemetry-value" style="color:var(--accent-cyan);">0%</span>
+              <span class="telemetry-label">Score</span>
+              <span id="hud-score" class="telemetry-value">0</span>
             </div>
             <div class="hud-metric-item">
               <span class="telemetry-label">${levelConfig.timeLimit ? 'Remaining' : 'Time'}</span>
@@ -75,59 +84,86 @@ export class GameplayScreen {
           </div>
 
           <div class="hud-actions">
-            <button id="btn-hud-sound" class="btn btn-icon" type="button" aria-label="Toggle mute" title="Mute / Unmute">
-              ${iconSound(muted)}
-            </button>
-            <button id="btn-hud-reset" class="btn btn-icon" type="button" aria-label="Reset chamber" title="Reset Chamber (R)">
-              ${iconReset()}
-            </button>
-            <button id="btn-hud-pause" class="btn btn-icon" type="button" aria-label="Pause simulation" title="Pause (Esc)">
-              ${iconPause()}
-            </button>
+            <button id="btn-hud-sound" class="btn btn-icon" type="button" aria-label="Toggle mute" title="Mute / Unmute">${iconSound(muted)}</button>
+            <button id="btn-hud-settings" class="btn btn-sm" type="button" title="Settings">Settings</button>
+            <button id="btn-hud-pause" class="btn btn-icon" type="button" aria-label="Pause simulation" title="Pause (Esc)">${iconPause()}</button>
           </div>
         </header>
 
-        <div class="gameplay-main">
-          <div class="chamber-stage">
-            <div class="panel-metallic objective-banner">
-              <span id="hud-objective" style="font-size:0.88rem;">${levelConfig.summary}</span>
-              <span id="hud-lock-status" class="badge badge-amber" aria-live="polite">Calibrating</span>
+        <div class="gameplay-arena-grid">
+          <!-- LEFT OBJECTIVE PANEL -->
+          <aside class="panel-glass objective-sidebar" aria-label="Chamber Objective">
+            <div class="control-header">
+              <h2 class="section-heading">OBJECTIVE</h2>
+              <span class="badge badge-neon">${primarySpec.name}</span>
+            </div>
+
+            <p style="font-size:0.84rem;line-height:1.45;">${levelConfig.summary}</p>
+
+            <canvas id="mini-terrarium-canvas" class="mini-terrarium-canvas" width="230" height="145"></canvas>
+
+            <div class="control-card">
+              <div class="control-header">
+                <span class="telemetry-label">Disturbance</span>
+                <span id="hud-disturb-badge" class="badge badge-coral">High</span>
+              </div>
+              <div class="control-header">
+                <span class="telemetry-label">Cancellation</span>
+                <span id="hud-cancel" class="font-mono" style="color:var(--accent-cyan);">0%</span>
+              </div>
+              <div class="control-header">
+                <span class="telemetry-label">Stability Target</span>
+                <span class="font-mono" style="color:var(--accent-neon);">RMS ≤ ${primarySpec.calmThreshold.toFixed(2)}</span>
+              </div>
             </div>
 
             ${
               this.guided && levelConfig.tutorialHint
                 ? `<div id="tutorial-callout" class="tutorial-callout">${levelConfig.tutorialHint}</div>`
-                : ''
+                : `<div class="muted-copy" style="font-size:0.76rem;">Keys: ←/→ Phase · ↑/↓ Amp · Space +180° · 1–4 Emitter</div>`
             }
 
+            <div style="margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+              <button id="btn-hud-reset" class="btn btn-sm" type="button">${iconReset(14)} Reset</button>
+              <button id="btn-hud-undo" class="btn btn-sm" type="button" disabled>Undo</button>
+            </div>
+          </aside>
+
+          <!-- CENTER SPATIAL 2D WAVE ARENA -->
+          <section class="arena-center-col" aria-label="Spatial 2D Wave Arena">
             <div class="chamber-frame chamber-canvas-wrap">
               <canvas id="chamber-canvas" class="chamber-canvas"></canvas>
             </div>
 
-            <div class="panel-metallic" style="padding:0.45rem 0.9rem;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;font-size:0.76rem;color:var(--text-secondary);">
-              <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
-                <span><span style="color:var(--accent-amber);">●</span> Disturbance</span>
-                <span><span style="color:var(--accent-cyan);">●</span> Emitter</span>
-                <span><span style="color:var(--accent-neon);">●</span> Resultant Wave</span>
+            <div class="panel-metallic arena-bottom-bar">
+              <div style="display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;font-size:0.76rem;color:var(--text-secondary);">
+                <span><span style="color:#38BDF8;">●</span> Emitter Wave</span>
+                <span><span style="color:#A855F7;">●</span> Disturbance</span>
+                <span><span style="color:#2EFF96;">■</span> Stabilization Zone</span>
               </div>
-              <span class="font-mono">←/→ Phase · ↑/↓ Amp · Space +180° · R Reset</span>
+              <span id="hud-lock-status" class="badge badge-amber" aria-live="polite">Calibrating</span>
             </div>
-          </div>
+          </section>
 
+          <!-- RIGHT CONTROLS PANEL -->
           <aside id="control-deck" class="panel-glass control-deck" aria-label="Emitter Controls">
             <div class="control-header">
-              <h2 class="section-heading">Emitter Array</h2>
-              <span id="deck-emitter-count" class="badge badge-neon">${this.sim.getPlayerEmitters().length} Active</span>
+              <h2 class="section-heading">CONTROLS</h2>
+              <span id="deck-emitter-count" class="badge badge-cyan">${this.sim.getPlayerEmitters().length} Emitters</span>
             </div>
             <div id="emitter-tabs" class="emitter-tabs"></div>
-            <div id="emitter-controls-body" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
+            <div id="emitter-controls-body" style="display:flex;flex-direction:column;gap:0.65rem;"></div>
+
+            <button id="btn-hud-submit" class="btn btn-primary" type="button" style="margin-top:auto;width:100%;">
+              ▶ SUBMIT
+            </button>
           </aside>
         </div>
       </div>
     `;
 
     const canvas = root.querySelector('#chamber-canvas');
-    this.renderer = new ChamberRenderer(canvas, this.store, this.particles);
+    this.renderer = new SpatialWaveRenderer(canvas, this.store, this.particles);
     this.renderer.resize();
 
     this.controlDeck = new EmitterControlDeck({
@@ -161,8 +197,8 @@ export class GameplayScreen {
     });
 
     this.bindHudEvents(root);
-    this.subscribeSimulationEvents(root);
-    this.startLoop(root);
+    this.subscribeSimulationEvents();
+    this.startLoop(root, primarySpec.species);
   }
 
   bindHudEvents(root) {
@@ -173,9 +209,33 @@ export class GameplayScreen {
       this.eventBus.emit('ui:click');
     });
 
+    root.querySelector('#btn-hud-settings')?.addEventListener('click', () => {
+      this.eventBus.emit('ui:click');
+      this.sceneManager.navigate(SCREENS.SETTINGS, { returnToGameplay: true });
+    });
+
     root.querySelector('#btn-hud-reset')?.addEventListener('click', () => {
       this.eventBus.emit('ui:click');
       this.restartChamber();
+    });
+
+    root.querySelector('#btn-hud-undo')?.addEventListener('click', () => {
+      this.eventBus.emit('ui:click');
+      if (this.sim?.undo()) {
+        this.controlDeck?.render();
+      }
+    });
+
+    root.querySelector('#btn-hud-submit')?.addEventListener('click', () => {
+      this.eventBus.emit('ui:click');
+      const res = this.sim?.submitSolution();
+      if (res && !res.ok) {
+        this.eventBus.emit('toast:show', {
+          title: 'Target Not Yet Calm',
+          message: res.reason,
+          tone: 'amber'
+        });
+      }
     });
 
     root.querySelector('#btn-hud-pause')?.addEventListener('click', () => {
@@ -195,31 +255,41 @@ export class GameplayScreen {
   subscribeSimulationEvents() {
     this.unsubs.push(
       this.eventBus.on('sim:won', (result) => {
+        const primarySpec = this.sim?.specimens[0];
         this.sceneManager.openOverlay(OVERLAYS.LEVEL_COMPLETE, {
-          result,
+          result: { ...result, species: primarySpec?.species || 'fern', specimenName: primarySpec?.name || 'Fern Spore' },
           onReplay: () => this.restartChamber()
         });
       })
     );
 
     this.unsubs.push(
-      this.eventBus.on('sim:lost', ({ reason, levelId }) => {
+      this.eventBus.on('sim:lost', ({ reason, disturbancePercent, levelId }) => {
+        const primarySpec = this.sim?.specimens[0];
         this.sceneManager.openOverlay(OVERLAYS.GAME_OVER, {
           levelId,
           reason,
+          disturbancePercent,
+          species: primarySpec?.species || 'fern',
           onRetry: () => this.restartChamber()
         });
       })
     );
   }
 
-  startLoop(root) {
+  startLoop(root, speciesKey) {
     const scoreEl = root.querySelector('#hud-score');
+    const starsEl = root.querySelector('#hud-stars');
     const cancelEl = root.querySelector('#hud-cancel');
+    const disturbBadge = root.querySelector('#hud-disturb-badge');
     const timerEl = root.querySelector('#hud-timer');
     const movesEl = root.querySelector('#hud-moves');
+    const undoBtn = root.querySelector('#btn-hud-undo');
+    const submitBtn = root.querySelector('#btn-hud-submit');
     const lockBadge = root.querySelector('#hud-lock-status');
     const tutorialCallout = root.querySelector('#tutorial-callout');
+    const miniTerrarium = root.querySelector('#mini-terrarium-canvas');
+    const miniCtx = miniTerrarium ? miniTerrarium.getContext('2d') : null;
 
     this.lastFrameTime = performance.now();
     const tick = (now) => {
@@ -237,9 +307,46 @@ export class GameplayScreen {
         this.renderer.render(this.sim, this.selectedEmitterIdx);
       }
 
+      if (this.sim && miniCtx && miniTerrarium) {
+        const allCalm = this.sim.specimens.every((s) => s.isCalm);
+        const reduced = this.store.get().settings.reducedMotion;
+        drawContainmentVessel(miniCtx, miniTerrarium.width, miniTerrarium.height, {
+          species: speciesKey,
+          state: allCalm ? 'stabilized' : 'vibrant',
+          time: reduced ? 0 : this.sim.simTime
+        });
+      }
+
       if (this.sim) {
         if (scoreEl) scoreEl.textContent = this.sim.liveScore.toLocaleString();
         if (cancelEl) cancelEl.textContent = `${Math.round(this.sim.cancellationPercent)}%`;
+
+        if (starsEl) {
+          const proj = ScoringEngine.evaluate({
+            levelId: this.levelId,
+            accuracy: this.sim.cancellationPercent,
+            timeTaken: this.sim.elapsedTime,
+            parTime: this.sim.parTime,
+            moves: this.sim.moves,
+            parMoves: this.sim.parMoves
+          }).stars;
+          starsEl.innerHTML = [1, 2, 3].map((n) => iconStar(n <= proj, 14)).join('');
+        }
+
+        if (disturbBadge) {
+          const dPct = Math.round(this.sim.disturbancePercent);
+          if (dPct <= 15) {
+            disturbBadge.className = 'badge badge-neon';
+            disturbBadge.textContent = `Calm (${dPct}%)`;
+          } else if (dPct <= 45) {
+            disturbBadge.className = 'badge badge-amber';
+            disturbBadge.textContent = `Medium (${dPct}%)`;
+          } else {
+            disturbBadge.className = 'badge badge-coral';
+            disturbBadge.textContent = `High (${dPct}%)`;
+          }
+        }
+
         if (timerEl) {
           if (this.sim.timeLimit !== null) {
             const rem = Math.max(0, this.sim.timeLimit - this.sim.elapsedTime);
@@ -249,34 +356,44 @@ export class GameplayScreen {
             timerEl.textContent = `${this.sim.elapsedTime.toFixed(1)}s`;
           }
         }
+
         if (movesEl) {
           movesEl.textContent = this.sim.moveLimit
             ? `${this.sim.moves} / ${this.sim.moveLimit}`
             : `${this.sim.moves}`;
         }
+
+        if (undoBtn) {
+          undoBtn.disabled = !this.sim.canUndo();
+        }
+
+        const allCalmAndInZone = this.sim.specimens.every((p) => p.inTargetZone && p.isCalm);
+        if (submitBtn) {
+          submitBtn.textContent = allCalmAndInZone ? '▶ SUBMIT LOCK' : '▶ SUBMIT';
+        }
+
         if (lockBadge) {
-          const allCalm = this.sim.payloads.every((p) => p.inTargetZone && p.isCalm);
           if (this.sim.status === 'won') {
             lockBadge.className = 'badge badge-neon';
             lockBadge.textContent = 'Equilibrium Locked';
-          } else if (allCalm) {
+          } else if (allCalmAndInZone) {
             const avgRatio =
-              this.sim.payloads.reduce((s, p) => s + p.getLockRatio(), 0) /
-              this.sim.payloads.length;
+              this.sim.specimens.reduce((s, p) => s + p.getLockRatio(), 0) /
+              this.sim.specimens.length;
             lockBadge.className = 'badge badge-cyan';
-            lockBadge.textContent = `Locking ${Math.round(avgRatio * 100)}%`;
+            lockBadge.textContent = `Stabilizing ${Math.round(avgRatio * 100)}%`;
           } else {
             lockBadge.className = 'badge badge-amber';
-            lockBadge.textContent = 'Calibrating';
+            lockBadge.textContent = 'Calibrating Field';
           }
         }
-        if (tutorialCallout) {
-          if (this.sim.cancellationPercent >= 85) {
-            tutorialCallout.style.borderColor = 'rgba(46, 255, 150, 0.55)';
-            tutorialCallout.textContent =
-              'Destructive interference achieved! Keep the chamber steady as the Fern Spore centers and locks.';
-          }
+
+        if (tutorialCallout && this.sim.cancellationPercent >= 85) {
+          tutorialCallout.style.borderColor = 'rgba(46, 255, 150, 0.55)';
+          tutorialCallout.textContent =
+            'Destructive interference achieved around the specimen! Hold steady or click SUBMIT to lock containment.';
         }
+
         this.controlDeck?.updateDynamicReadouts();
       }
 

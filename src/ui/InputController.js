@@ -1,22 +1,11 @@
 import { PHYSICS_DEFAULTS } from '../config/constants.js';
-import { normalizeDegrees } from '../physics/WaveMath.js';
+import { normalizeDegrees } from '../physics/SpatialWaveMath.js';
 
 /**
- * Handles keyboard shortcuts and direct canvas pointer/touch interactions
- * for selecting and dragging unlocked wave emitters.
+ * Handles keyboard shortcuts and direct 2D spatial canvas pointer/touch interactions
+ * for selecting and dragging unlocked wave emitters across the arena.
  */
 export class InputController {
-  /**
-   * @param {object} opts
-   * @param {HTMLCanvasElement} opts.canvas
-   * @param {import('../render/ChamberRenderer.js').ChamberRenderer} opts.renderer
-   * @param {() => import('../physics/SimulationEngine.js').SimulationEngine} opts.getSim
-   * @param {() => number} opts.getSelectedIndex
-   * @param {(idx: number) => void} opts.onSelectEmitter
-   * @param {() => void} opts.onSyncControls
-   * @param {() => void} opts.onTogglePause
-   * @param {() => void} opts.onRestart
-   */
   constructor(opts) {
     this.opts = opts;
     this.draggingEmitterIdx = -1;
@@ -111,8 +100,8 @@ export class InputController {
     if (this.draggingEmitterIdx < 0) return;
     const sim = this.opts.getSim();
     if (!sim || sim.status !== 'running') return;
-    const domainX = this.opts.renderer.clientXToDomain(e.clientX);
-    sim.adjustEmitter(this.draggingEmitterIdx, 'position', domainX);
+    const pt = this.opts.renderer.clientToDomain(e.clientX, e.clientY);
+    sim.adjustEmitter(this.draggingEmitterIdx, 'position', pt.x, pt.y);
     this.opts.onSyncControls();
   }
 
