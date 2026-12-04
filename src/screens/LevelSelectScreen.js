@@ -1,5 +1,7 @@
 import { DIFFICULTY, SCREENS } from '../config/constants.js';
 import { LEVEL_METADATA } from '../levels/levelCatalog.js';
+import { getLevelConfig } from '../levels/levels.js';
+import { evaluateTotalWave } from '../physics/WaveMath.js';
 import { iconLock, iconStar } from '../ui/Icons.js';
 
 /**
@@ -158,6 +160,8 @@ export class LevelSelectScreen {
     const w = canvas.width;
     const h = canvas.height;
     const mid = h * 0.5;
+    const cfg = getLevelConfig(levelId);
+    const emitters = cfg.emitters.map((em) => ({ ...em, enabled: em.enabled ?? true }));
     ctx.clearRect(0, 0, w, h);
 
     ctx.strokeStyle = 'rgba(124, 214, 174, 0.2)';
@@ -166,23 +170,25 @@ export class LevelSelectScreen {
     ctx.lineTo(w - 10, mid);
     ctx.stroke();
 
-    const k = 0.04 + (levelId % 5) * 0.012;
-    const phase = (levelId * 0.7) % (Math.PI * 2);
     ctx.strokeStyle = '#29F2FF';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     for (let x = 10; x <= w - 10; x += 2) {
-      const env = Math.sin(((x - 10) / (w - 20)) * Math.PI);
-      const y = mid - Math.sin(x * k + phase) * 26 * (0.45 + 0.55 * env);
+      const domainX = ((x - 10) / (w - 20)) * 100;
+      const yVal = evaluateTotalWave(emitters, domainX, 0, cfg.obstacles);
+      const y = mid - Math.max(-2.2, Math.min(2.2, yVal)) * 20;
       if (x === 10) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
     ctx.stroke();
 
-    ctx.beginPath();
-    ctx.arc(w * 0.5, mid, 5.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#F5C451';
-    ctx.fill();
+    for (const p of cfg.payloads) {
+      const tx = 10 + (p.targetX / 100) * (w - 20);
+      ctx.beginPath();
+      ctx.arc(tx, mid, 5.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#F5C451';
+      ctx.fill();
+    }
   }
 
   bindEvents(root) {
