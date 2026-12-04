@@ -28,6 +28,7 @@ export class GameplayScreen {
     this.selectedEmitterIdx = 0;
     this.unsubs = [];
     this.onResize = null;
+    this.resizeObserver = null;
   }
 
   mount(root, params = {}) {
@@ -184,6 +185,11 @@ export class GameplayScreen {
 
     this.onResize = () => this.renderer?.resize();
     window.addEventListener('resize', this.onResize);
+    const wrap = root.querySelector('.chamber-canvas-wrap');
+    if (wrap && typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.renderer?.resize());
+      this.resizeObserver.observe(wrap);
+    }
   }
 
   subscribeSimulationEvents() {
@@ -313,6 +319,10 @@ export class GameplayScreen {
     if (this.onResize) {
       window.removeEventListener('resize', this.onResize);
       this.onResize = null;
+    }
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+      this.resizeObserver = null;
     }
     this.unsubs.forEach((fn) => fn());
     this.unsubs = [];
