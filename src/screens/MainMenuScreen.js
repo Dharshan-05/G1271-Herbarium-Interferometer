@@ -1,103 +1,109 @@
 import { GAME_META, SCREENS } from '../config/constants.js';
-import { renderEmblem } from '../ui/Icons.js';
+import { drawContainmentVessel } from '../render/BotanicalSpecimenRenderer.js';
+import { iconSound, iconTrophy, renderEmblem } from '../ui/Icons.js';
 
 /**
- * Main Menu screen displaying the animated interferometer chamber preview,
- * primary navigation actions, and live player progression summary.
+ * Main Menu screen matching Reference 1:
+ * Top laboratory emblem + utility icon bar, left stacked metallic controls with
+ * luminous Play/Continue CTA, and right glowing glass botanical containment cylinder.
  */
 export class MainMenuScreen {
-  /**
-   * @param {{ sceneManager: import('../core/SceneManager.js').SceneManager, store: import('../core/StateStore.js').StateStore, eventBus: import('../core/EventBus.js').EventBus }} deps
-   */
   constructor({ sceneManager, store, eventBus }) {
     this.sceneManager = sceneManager;
     this.store = store;
     this.eventBus = eventBus;
     this.rafId = null;
-    this.previewCanvas = null;
-    this.unsubState = null;
+    this.vesselCanvas = null;
   }
 
   mount(root) {
     const summary = this.store.getSummary();
     const continueLevel = Math.min(summary.unlockedLevel, GAME_META.totalLevels);
     const hasProgress = summary.completedCount > 0 || summary.unlockedLevel > 1;
+    const { muted } = this.store.get().settings;
 
     root.innerHTML = `
       <div class="screen-container">
+        <header class="screen-topbar">
+          <div class="screen-topbar-title">
+            ${renderEmblem(38)}
+            <span class="badge badge-amber font-mono">${GAME_META.id}</span>
+            <span class="muted-copy" style="font-size:0.82rem;">Botanical Wave Containment Lab</span>
+          </div>
+          <div class="utility-icon-bar">
+            <button id="btn-top-sound" class="btn btn-icon" type="button" aria-label="Toggle mute" title="Audio Mute">${iconSound(muted)}</button>
+            <button id="btn-top-ach" class="btn btn-icon" type="button" aria-label="Achievements" title="Achievements">${iconTrophy(18)}</button>
+            <button id="btn-top-settings" class="btn btn-sm" type="button">Settings</button>
+          </div>
+        </header>
+
         <div class="menu-layout">
           <section class="panel-glass menu-hero-panel bracketed" aria-label="Main Menu">
-            <div class="menu-brand-row">
-              ${renderEmblem(60)}
-              <div>
-                <div class="badge badge-neon">${GAME_META.id} · Botanical Physics Lab</div>
-                <h1 class="lab-title" style="margin-top:0.35rem;">${GAME_META.title}</h1>
-              </div>
+            <div>
+              <h1 class="lab-title">${GAME_META.title}</h1>
+              <p class="section-heading" style="margin-top:0.35rem;color:var(--accent-cyan);">
+                SCIENCE · STRATEGY · PRECISION
+              </p>
             </div>
 
             <p class="muted-copy">
-              Cancel unwanted chamber ripples through phase and amplitude interference,
-              and guide each suspended botanical specimen into calm equilibrium.
+              Manipulate spatial wave emitters, phase offsets, and amplitudes to cancel unwanted
+              2D ripples and stabilize rare botanical specimens.
             </p>
 
-            <div class="hairline-divider"></div>
-
-            <div class="menu-actions-grid">
-              <button id="btn-play" class="btn btn-primary btn-full" type="button">
-                Play Chamber 01
+            <div class="menu-stack-buttons">
+              <button id="btn-play" class="btn btn-primary" type="button">
+                ▶ PLAY CHAMBER 01
               </button>
               ${
                 hasProgress
-                  ? `<button id="btn-continue" class="btn btn-cyan btn-full" type="button">
-                      Continue · Chamber ${String(continueLevel).padStart(2, '0')}
+                  ? `<button id="btn-continue" class="btn btn-cyan" type="button">
+                      CONTINUE · CHAMBER ${String(continueLevel).padStart(2, '0')}
                     </button>`
-                  : `<button id="btn-continue" class="btn btn-cyan btn-full" type="button" disabled title="Complete Chamber 01 to unlock progression">
-                      Continue · No Saved Run
+                  : `<button id="btn-continue" class="btn btn-cyan" type="button" disabled title="Complete Chamber 01 to unlock progression">
+                      CONTINUE · NO SAVED RUN
                     </button>`
               }
-              <button id="btn-levels" class="btn" type="button">Level Selection</button>
-              <button id="btn-how-to-play" class="btn" type="button">How to Play</button>
-              <button id="btn-achievements" class="btn" type="button">Achievements</button>
-              <button id="btn-settings" class="btn" type="button">Settings</button>
-              <button id="btn-quit" class="btn btn-danger btn-full" type="button">Exit Laboratory</button>
+              <button id="btn-levels" class="btn" type="button">LEVEL SELECT</button>
+              <button id="btn-settings" class="btn" type="button">SETTINGS</button>
+              <button id="btn-achievements" class="btn" type="button">ACHIEVEMENTS</button>
+              <button id="btn-how-to-play" class="btn" type="button">HOW TO PLAY</button>
+              <button id="btn-quit" class="btn btn-danger" type="button">QUIT</button>
             </div>
 
             <div class="menu-summary-strip" aria-label="Progression Summary">
               <div class="summary-stat">
-                <span class="telemetry-label">Chambers Cleared</span>
+                <span class="telemetry-label">Chambers</span>
                 <span class="telemetry-value">${summary.completedCount} / ${GAME_META.totalLevels}</span>
               </div>
               <div class="summary-stat">
-                <span class="telemetry-label">Stars Earned</span>
+                <span class="telemetry-label">Stars</span>
                 <span class="telemetry-value">${summary.totalStars} / ${summary.maxStars}</span>
               </div>
               <div class="summary-stat">
-                <span class="telemetry-label">Total Score</span>
+                <span class="telemetry-label">Score</span>
                 <span class="telemetry-value">${summary.totalScore.toLocaleString()}</span>
               </div>
             </div>
           </section>
 
-          <aside class="panel-metallic menu-preview-panel" aria-label="Live Resonance Chamber Preview">
-            <div class="control-header">
-              <span class="section-heading">Live Resonance Telemetry</span>
-              <span class="badge badge-cyan">φ = 180° Node</span>
+          <aside class="panel-metallic vessel-stage bracketed" aria-label="Containment Specimen Vessel">
+            <div class="control-header" style="width:100%;">
+              <span class="section-heading">Specimen Containment</span>
+              <span class="badge badge-cyan">${summary.unlockedAchievements}/14 Discoveries</span>
             </div>
-            <canvas id="menu-preview-canvas" class="menu-preview-canvas" width="520" height="290"></canvas>
-            <div class="control-header">
-              <span class="muted-copy" style="font-size:0.82rem;">
-                Superposition model: <code class="font-mono">y(x,t) = Σ A·sin(kx − ωt + φ)</code>
-              </span>
-              <span class="badge badge-neon">${summary.unlockedAchievements}/14 Badges</span>
-            </div>
+            <canvas id="menu-preview-canvas" class="vessel-canvas" width="360" height="340"></canvas>
+            <span class="muted-copy font-mono" style="font-size:0.78rem;">
+              W(x,y,t) = Σ A·D(r)·sin(kr − ωt + φ)
+            </span>
           </aside>
         </div>
       </div>
     `;
 
     this.bindEvents(root, continueLevel);
-    this.previewCanvas = root.querySelector('#menu-preview-canvas');
-    this.startPreviewLoop();
+    this.vesselCanvas = root.querySelector('#menu-preview-canvas');
+    this.startVesselLoop();
   }
 
   bindEvents(root, continueLevel) {
@@ -106,13 +112,13 @@ export class MainMenuScreen {
     root.querySelector('#btn-play')?.addEventListener('click', () => {
       clickSound();
       this.store.patch({ currentLevelId: 1 });
-      this.sceneManager.navigate(SCREENS.GAMEPLAY, { levelId: 1 });
+      this.sceneManager.navigate(SCREENS.GAMEPLAY, { levelId: 1, guided: true });
     });
 
     root.querySelector('#btn-continue')?.addEventListener('click', () => {
       clickSound();
       this.store.patch({ currentLevelId: continueLevel });
-      this.sceneManager.navigate(SCREENS.GAMEPLAY, { levelId: continueLevel });
+      this.sceneManager.navigate(SCREENS.CHAMBER_INTRO, { levelId: continueLevel });
     });
 
     root.querySelector('#btn-levels')?.addEventListener('click', () => {
@@ -125,14 +131,25 @@ export class MainMenuScreen {
       this.sceneManager.navigate(SCREENS.HOW_TO_PLAY);
     });
 
-    root.querySelector('#btn-achievements')?.addEventListener('click', () => {
+    const goAchievements = () => {
       clickSound();
       this.sceneManager.navigate(SCREENS.ACHIEVEMENTS);
-    });
+    };
+    root.querySelector('#btn-achievements')?.addEventListener('click', goAchievements);
+    root.querySelector('#btn-top-ach')?.addEventListener('click', goAchievements);
 
-    root.querySelector('#btn-settings')?.addEventListener('click', () => {
+    const goSettings = () => {
       clickSound();
       this.sceneManager.navigate(SCREENS.SETTINGS);
+    };
+    root.querySelector('#btn-settings')?.addEventListener('click', goSettings);
+    root.querySelector('#btn-top-settings')?.addEventListener('click', goSettings);
+
+    root.querySelector('#btn-top-sound')?.addEventListener('click', (e) => {
+      const nextMuted = !this.store.get().settings.muted;
+      this.store.updateSettings({ muted: nextMuted });
+      e.currentTarget.innerHTML = iconSound(nextMuted);
+      clickSound();
     });
 
     root.querySelector('#btn-quit')?.addEventListener('click', () => {
@@ -145,81 +162,16 @@ export class MainMenuScreen {
     });
   }
 
-  startPreviewLoop() {
-    if (!this.previewCanvas) return;
-    const ctx = this.previewCanvas.getContext('2d');
+  startVesselLoop() {
+    if (!this.vesselCanvas) return;
+    const ctx = this.vesselCanvas.getContext('2d');
     const draw = (ms) => {
       const reduced = this.store.get().settings.reducedMotion;
-      const t = reduced ? 0.6 : ms * 0.001;
-      const w = this.previewCanvas.width;
-      const h = this.previewCanvas.height;
-      const midY = h * 0.5;
-
-      ctx.clearRect(0, 0, w, h);
-
-      // Subtle axis line
-      ctx.strokeStyle = 'rgba(124, 214, 174, 0.18)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(20, midY);
-      ctx.lineTo(w - 20, midY);
-      ctx.stroke();
-
-      // Disturbance wave (coral/amber faint)
-      ctx.strokeStyle = 'rgba(245, 196, 81, 0.48)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      for (let x = 20; x <= w - 20; x += 3) {
-        const u = (x - 20) / (w - 40);
-        const y = midY - Math.sin(u * 14 - t * 2.8) * 34;
-        if (x === 20) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-
-      // Counter-phase emitter wave (cyan)
-      ctx.strokeStyle = 'rgba(41, 242, 255, 0.55)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      for (let x = 20; x <= w - 20; x += 3) {
-        const u = (x - 20) / (w - 40);
-        const envelope = Math.sin(u * Math.PI);
-        const y = midY - Math.sin(u * 14 - t * 2.8 + Math.PI * (0.9 + 0.1 * Math.sin(t * 0.7))) * 34 * (0.7 + 0.3 * envelope);
-        if (x === 20) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-
-      // Resultant quiet node at center (neon green)
-      ctx.strokeStyle = '#2EFF96';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      for (let x = 20; x <= w - 20; x += 3) {
-        const u = (x - 20) / (w - 40);
-        const y1 = Math.sin(u * 14 - t * 2.8) * 34;
-        const envelope = Math.sin(u * Math.PI);
-        const y2 = Math.sin(u * 14 - t * 2.8 + Math.PI * (0.9 + 0.1 * Math.sin(t * 0.7))) * 34 * (0.7 + 0.3 * envelope);
-        const y = midY - (y1 + y2);
-        if (x === 20) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-
-      // Center specimen core
-      const pulse = 1 + Math.sin(t * 2.4) * 0.08;
-      ctx.beginPath();
-      ctx.arc(w * 0.5, midY, 18 * pulse, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(46, 255, 150, 0.14)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(46, 255, 150, 0.72)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(w * 0.5, midY, 6.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#F5C451';
-      ctx.fill();
-
+      drawContainmentVessel(ctx, this.vesselCanvas.width, this.vesselCanvas.height, {
+        species: 'orchid',
+        state: 'vibrant',
+        time: reduced ? 0 : ms * 0.001
+      });
       this.rafId = window.requestAnimationFrame(draw);
     };
     this.rafId = window.requestAnimationFrame(draw);
@@ -229,10 +181,6 @@ export class MainMenuScreen {
     if (this.rafId !== null) {
       window.cancelAnimationFrame(this.rafId);
       this.rafId = null;
-    }
-    if (this.unsubState) {
-      this.unsubState();
-      this.unsubState = null;
     }
   }
 }
