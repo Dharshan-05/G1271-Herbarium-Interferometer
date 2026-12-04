@@ -101,8 +101,14 @@ def main():
 
         # Burn >6 moves intentionally to trigger Calibration Fault Game Over overlay
         for i in range(8):
+            if page.locator("#btn-over-retry").is_visible():
+                break
             page.click('[data-phase-delta="5"]')
+            page.wait_for_timeout(40)
+            if page.locator("#btn-over-retry").is_visible():
+                break
             page.click('[data-amp-delta="0.05"]')
+            page.wait_for_timeout(40)
         page.wait_for_selector("#btn-over-retry", timeout=5000)
         assert "Resonance Lost" in page.locator(".modal-card h2").inner_text()
         if SCREENSHOT_DIR:
