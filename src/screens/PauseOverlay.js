@@ -22,6 +22,7 @@ export class PauseOverlay {
         <div style="display:flex;flex-direction:column;gap:0.65rem;">
           <button id="btn-pause-resume" class="btn btn-primary" type="button">Resume Simulation</button>
           <button id="btn-pause-restart" class="btn" type="button">Restart Chamber</button>
+          <button id="btn-pause-levels" class="btn" type="button">Level Selection</button>
           <button id="btn-pause-settings" class="btn" type="button">Settings</button>
           <button id="btn-pause-menu" class="btn btn-danger" type="button">Return to Main Menu</button>
         </div>
@@ -38,6 +39,11 @@ export class PauseOverlay {
       this.eventBus.emit('ui:click');
       this.sceneManager.closeOverlay();
       if (onRestart) onRestart();
+    });
+
+    root.querySelector('#btn-pause-levels')?.addEventListener('click', () => {
+      this.eventBus.emit('ui:click');
+      this.sceneManager.navigate(SCREENS.LEVEL_SELECT);
     });
 
     root.querySelector('#btn-pause-settings')?.addEventListener('click', () => {
