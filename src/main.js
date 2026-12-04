@@ -22,6 +22,7 @@ import { AchievementSystem } from './progression/AchievementSystem.js';
 
 import { MainMenuScreen } from './screens/MainMenuScreen.js';
 import { LevelSelectScreen } from './screens/LevelSelectScreen.js';
+import { ChamberIntroScreen } from './screens/ChamberIntroScreen.js';
 import { GameplayScreen } from './screens/GameplayScreen.js';
 import { SettingsScreen } from './screens/SettingsScreen.js';
 import { AchievementsScreen } from './screens/AchievementsScreen.js';
@@ -68,6 +69,7 @@ function bootstrap() {
 
   sceneManager.registerScreen(SCREENS.MAIN_MENU, new MainMenuScreen(deps));
   sceneManager.registerScreen(SCREENS.LEVEL_SELECT, new LevelSelectScreen(deps));
+  sceneManager.registerScreen(SCREENS.CHAMBER_INTRO, new ChamberIntroScreen(deps));
   sceneManager.registerScreen(SCREENS.GAMEPLAY, new GameplayScreen(deps));
   sceneManager.registerScreen(SCREENS.SETTINGS, new SettingsScreen(deps));
   sceneManager.registerScreen(SCREENS.ACHIEVEMENTS, new AchievementsScreen(deps));

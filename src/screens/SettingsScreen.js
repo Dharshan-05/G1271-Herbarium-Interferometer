@@ -126,7 +126,10 @@ export class SettingsScreen {
                 <div>Saved Progression</div>
                 <div class="muted-copy" style="font-size:0.8rem;">Clear unlocked chambers, stars, and badges</div>
               </div>
-              <button id="btn-reset-progress" class="btn btn-sm btn-danger" type="button">Reset Progress</button>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button id="btn-reset-progress" class="btn btn-sm btn-danger" type="button">Reset Progress</button>
+                <button id="btn-apply-settings" class="btn btn-sm btn-primary" type="button">Apply</button>
+              </div>
             </div>
           </section>
         </div>
@@ -197,6 +200,15 @@ export class SettingsScreen {
         });
       }
       this.render(root);
+    });
+
+    root.querySelector('#btn-apply-settings')?.addEventListener('click', () => {
+      this.eventBus.emit('ui:click');
+      this.eventBus.emit('toast:show', {
+        title: 'Settings Saved',
+        message: 'Laboratory audio and visual preferences are active.',
+        tone: 'neon'
+      });
     });
 
     root.querySelector('#btn-reset-progress')?.addEventListener('click', () => {

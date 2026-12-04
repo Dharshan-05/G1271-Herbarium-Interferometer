@@ -1,8 +1,11 @@
 import { SCREENS } from '../config/constants.js';
+import { computeTargetRegionRms, evaluateTotalSpatialWave } from '../physics/SpatialWaveMath.js';
+import { drawArenaSpecimen } from '../render/BotanicalSpecimenRenderer.js';
 
 /**
- * Interactive How-To-Play screen explaining wave superposition, amplitude, phase,
- * and payload centering with a live interactive interference sandbox.
+ * Interactive How-To-Play screen matching the reference sheet:
+ * Explains 2D radial wave interference, phase, amplitude, and target stabilization
+ * with a live 2D spatial radial wave sandbox on the right.
  */
 export class HowToPlayScreen {
   constructor({ sceneManager, store, eventBus }) {
@@ -11,7 +14,7 @@ export class HowToPlayScreen {
     this.eventBus = eventBus;
     this.rafId = null;
     this.sandboxPhaseDeg = 45;
-    this.sandboxAmp = 0.6;
+    this.sandboxAmp = 0.65;
   }
 
   mount(root) {
@@ -19,82 +22,74 @@ export class HowToPlayScreen {
       <div class="screen-container">
         <header class="screen-topbar">
           <div class="screen-topbar-title">
-            <button id="btn-help-back" class="btn btn-sm" type="button">Back to Menu</button>
+            <button id="btn-help-back" class="btn btn-sm" type="button">← Back</button>
             <div>
-              <h1 class="screen-heading">Interferometer Field Guide</h1>
-              <p class="muted-copy" style="font-size:0.84rem;">Learn wave cancellation, phase inversion, and specimen centering.</p>
+              <h1 class="screen-heading">HOW TO PLAY</h1>
+              <p class="muted-copy" style="font-size:0.84rem;">Master 2D radial wave cancellation and botanical specimen stabilization.</p>
             </div>
           </div>
-          <button id="btn-start-guided" class="btn btn-primary" type="button">Start Guided Chamber 01</button>
+          <button id="btn-start-guided" class="btn btn-primary" type="button">▶ NEXT · START CHAMBER 01</button>
         </header>
 
         <div class="tutorial-grid">
-          <section class="panel-glass" style="padding:1.25rem;display:flex;flex-direction:column;gap:0.9rem;">
+          <aside class="panel-metallic" style="padding:1.25rem;display:flex;flex-direction:column;gap:0.9rem;">
+            <div>
+              <h2 class="section-heading">Wave Interference</h2>
+              <p class="muted-copy">
+                Combine radial waves from laboratory emitters to cancel unwanted disturbances and stabilize the botanical specimen:
+                <code class="font-mono">W(x,y,t) = Σ A·D(r)·sin(kr − ωt + φ)</code>
+              </p>
+            </div>
+            <div class="hairline-divider"></div>
+            <div>
+              <h2 class="section-heading">1. Adjust Phase (φ)</h2>
+              <p class="muted-copy">Shift wave crests into troughs. Opposite phase (180°) creates destructive interference.</p>
+            </div>
+            <div>
+              <h2 class="section-heading">2. Adjust Amplitude (A)</h2>
+              <p class="muted-copy">Match incoming disturbance intensity at the target zone to neutralize net wave energy.</p>
+            </div>
+            <div>
+              <h2 class="section-heading">3. Stabilize Specimen</h2>
+              <p class="muted-copy">Keep target-region RMS disturbance below threshold or click Submit once calm.</p>
+            </div>
+
+            <div class="hairline-divider"></div>
+
+            <label class="control-card">
+              <span class="control-header">
+                <span>Emitter Phase (φ)</span>
+                <span id="sandbox-phase-val" class="font-mono">45°</span>
+              </span>
+              <input id="sandbox-phase" class="input-range" type="range" min="0" max="360" step="5" value="45" />
+            </label>
+
+            <label class="control-card">
+              <span class="control-header">
+                <span>Emitter Amplitude (A)</span>
+                <span id="sandbox-amp-val" class="font-mono">0.65</span>
+              </span>
+              <input id="sandbox-amp" class="input-range" type="range" min="0" max="1.5" step="0.05" value="0.65" />
+            </label>
+          </aside>
+
+          <section class="panel-glass" style="padding:1.25rem;display:flex;flex-direction:column;gap:0.85rem;">
             <div class="control-header">
-              <h2 class="section-heading">Interactive Cancellation Sandbox</h2>
+              <h2 class="section-heading">Live 2D Spatial Demonstration</h2>
               <span id="sandbox-status" class="badge badge-amber">Active Ripple</span>
             </div>
-            <canvas id="sandbox-canvas" class="menu-preview-canvas" width="560" height="240"></canvas>
-
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.75rem;">
-              <label class="control-card">
-                <span class="control-header">
-                  <span>Emitter Phase (φ)</span>
-                  <span id="sandbox-phase-val" class="font-mono">45°</span>
-                </span>
-                <input id="sandbox-phase" class="input-range" type="range" min="0" max="360" step="5" value="45" />
-              </label>
-
-              <label class="control-card">
-                <span class="control-header">
-                  <span>Emitter Amplitude (A)</span>
-                  <span id="sandbox-amp-val" class="font-mono">0.60</span>
-                </span>
-                <input id="sandbox-amp" class="input-range" type="range" min="0" max="1.5" step="0.05" value="0.6" />
-              </label>
-            </div>
+            <canvas id="sandbox-canvas" class="level-mini-canvas" style="height:320px;" width="520" height="320"></canvas>
             <p class="muted-copy" style="font-size:0.84rem;">
-              Try matching the reference amber wave (<strong>A = 1.00</strong>) with opposite phase
-              (<strong>φ = 180°</strong>) to flatten the neon resultant wave.
+              Try tuning the blue Emitter on the right to <strong>Amplitude = 1.00</strong> and <strong>Phase = 180°</strong>
+              to cancel the violet Disturbance on the left at the central green specimen!
             </p>
           </section>
-
-          <aside class="panel-metallic" style="padding:1.25rem;display:flex;flex-direction:column;gap:1rem;">
-            <div>
-              <h2 class="section-heading">1. Wave Interference</h2>
-              <p class="muted-copy">
-                Multiple waves traveling through the botanical basin add together point-by-point:
-                <code class="font-mono">y = y₁ + y₂</code>. Crests meeting crests amplify (constructive); crests meeting troughs cancel (destructive).
-              </p>
-            </div>
-            <div class="hairline-divider"></div>
-            <div>
-              <h2 class="section-heading">2. Amplitude &amp; Phase</h2>
-              <p class="muted-copy">
-                <strong>Amplitude (A)</strong> sets wave height. <strong>Phase (φ)</strong> shifts the wave horizontally by up to 360° (2π rad). Shifting by 180° inverts crests into troughs.
-              </p>
-            </div>
-            <div class="hairline-divider"></div>
-            <div>
-              <h2 class="section-heading">3. Payload Centering</h2>
-              <p class="muted-copy">
-                High-amplitude ripples exert acoustic radiation pressure that pushes specimens out of equilibrium. Form a calm destructive node inside the amber target zone and hold steady to lock containment.
-              </p>
-            </div>
-            <div class="hairline-divider"></div>
-            <div>
-              <h2 class="section-heading">4. Precision Controls</h2>
-              <p class="muted-copy">
-                Drag phase dials, adjust sliders, or use keyboard arrows (<code class="font-mono">←/→</code> for phase, <code class="font-mono">↑/↓</code> for amplitude, <code class="font-mono">1–4</code> to switch emitters, <code class="font-mono">Esc</code> to pause).
-              </p>
-            </div>
-          </aside>
         </div>
       </div>
     `;
 
     this.bindEvents(root);
-    this.startSandboxLoop(root);
+    this.startSpatialSandboxLoop(root);
   }
 
   bindEvents(root) {
@@ -124,71 +119,77 @@ export class HowToPlayScreen {
     });
   }
 
-  startSandboxLoop(root) {
+  startSpatialSandboxLoop(root) {
     const canvas = root.querySelector('#sandbox-canvas');
     const statusBadge = root.querySelector('#sandbox-status');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+
+    const dummySpec = {
+      species: 'fern',
+      isCalm: false,
+      inTargetZone: true,
+      isLocked: false,
+      getLockRatio: () => 0
+    };
 
     const draw = (ms) => {
       const reduced = this.store.get().settings.reducedMotion;
       const t = reduced ? 0 : ms * 0.001;
       const w = canvas.width;
       const h = canvas.height;
-      const mid = h * 0.5;
-      const phi = (this.sandboxPhaseDeg * Math.PI) / 180;
+
+      const emitters = [
+        { id: 'd', isDisturbance: true, enabled: true, x: 22, y: 50, amplitude: 1.0, phaseDeg: 0, k: 0.24, omega: 3.2 },
+        { id: 'e', isDisturbance: false, enabled: true, x: 78, y: 50, amplitude: this.sandboxAmp, phaseDeg: this.sandboxPhaseDeg, k: 0.24, omega: 3.2 }
+      ];
 
       ctx.clearRect(0, 0, w, h);
 
-      ctx.strokeStyle = 'rgba(124, 214, 174, 0.16)';
-      ctx.beginPath();
-      ctx.moveTo(16, mid);
-      ctx.lineTo(w - 16, mid);
-      ctx.stroke();
-
-      // Reference disturbance: A=1.0, phi=0
-      ctx.strokeStyle = 'rgba(245, 196, 81, 0.52)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      for (let x = 16; x <= w - 16; x += 3) {
-        const u = (x - 16) / (w - 32);
-        const y = mid - Math.sin(u * 12 - t * 3) * 42;
-        if (x === 16) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      // 2D spatial field grid preview
+      const cols = 64;
+      const rows = 40;
+      const cw = w / cols;
+      const ch = h / rows;
+      for (let r = 0; r < rows; r += 1) {
+        const dy = ((r + 0.5) / rows) * 100;
+        for (let c = 0; c < cols; c += 1) {
+          const dx = ((c + 0.5) / cols) * 100;
+          const val = evaluateTotalSpatialWave(emitters, dx, dy, t);
+          const mag = Math.min(1, Math.abs(val) / 1.4);
+          ctx.fillStyle =
+            val >= 0
+              ? `rgba(41, 242, 255, ${0.06 + mag * 0.44})`
+              : `rgba(168, 85, 247, ${0.06 + mag * 0.44})`;
+          ctx.fillRect(c * cw, r * ch, cw + 1, ch + 1);
+        }
       }
-      ctx.stroke();
 
-      // Player emitter wave
-      ctx.strokeStyle = 'rgba(41, 242, 255, 0.58)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      for (let x = 16; x <= w - 16; x += 3) {
-        const u = (x - 16) / (w - 32);
-        const y = mid - this.sandboxAmp * Math.sin(u * 12 - t * 3 + phi) * 42;
-        if (x === 16) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
+      const rms = computeTargetRegionRms(emitters, 50, 50, 6, t);
+      const baseRms = computeTargetRegionRms([emitters[0]], 50, 50, 6, t);
+      const cancelPct = Math.max(0, Math.round((1 - rms / Math.max(0.1, baseRms)) * 100));
+      dummySpec.isCalm = cancelPct >= 88;
 
-      // Resultant wave
-      let peakResidual = 0;
+      // Target square
       ctx.strokeStyle = '#2EFF96';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      for (let x = 16; x <= w - 16; x += 3) {
-        const u = (x - 16) / (w - 32);
-        const yRef = Math.sin(u * 12 - t * 3);
-        const yUser = this.sandboxAmp * Math.sin(u * 12 - t * 3 + phi);
-        const sum = yRef + yUser;
-        peakResidual = Math.max(peakResidual, Math.abs(sum));
-        const y = mid - sum * 42;
-        if (x === 16) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(w * 0.5 - 22, h * 0.5 - 22, 44, 44);
+      drawArenaSpecimen(ctx, w * 0.5, h * 0.5, dummySpec, t);
+
+      // Emitters
+      for (const em of emitters) {
+        const ex = (em.x / 100) * w;
+        const ey = (em.y / 100) * h;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 11, 0, Math.PI * 2);
+        ctx.fillStyle = '#071612';
+        ctx.fill();
+        ctx.strokeStyle = em.isDisturbance ? '#A855F7' : '#38BDF8';
+        ctx.lineWidth = 2;
+        ctx.stroke();
       }
-      ctx.stroke();
 
       if (statusBadge) {
-        const cancelPct = Math.max(0, Math.round((1 - peakResidual) * 100));
         if (cancelPct >= 90) {
           statusBadge.className = 'badge badge-neon';
           statusBadge.textContent = `Destructive Lock (${cancelPct}%)`;
