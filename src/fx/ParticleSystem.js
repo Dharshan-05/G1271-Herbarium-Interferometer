@@ -13,10 +13,10 @@ export class ParticleSystem {
 
     this.unsubs = [
       eventBus.on('sim:payloadLocked', ({ payload }) => {
-        if (payload) this.emitBurst(payload.targetX, 0, '#2EFF96', 20);
+        if (payload) this.emitBurst(payload.targetX, 0, '#2EFF96', 20, payload.targetY ?? 50);
       }),
       eventBus.on('sim:won', () => {
-        this.emitBurst(50, 0, '#29F2FF', 34);
+        this.emitBurst(50, 0, '#29F2FF', 34, 50);
       }),
       eventBus.on('sim:started', () => {
         this.particles.length = 0;
@@ -27,7 +27,7 @@ export class ParticleSystem {
   /**
    * Spawn a radial particle burst at chamber coordinate domainX.
    */
-  emitBurst(domainX, offsetY = 0, color = '#2EFF96', count = 16) {
+  emitBurst(domainX, offsetY = 0, color = '#2EFF96', count = 16, domainY = 50) {
     if (this.store.get().settings.reducedMotion) return;
     for (let i = 0; i < count; i += 1) {
       if (this.particles.length >= this.maxParticles) {
@@ -37,6 +37,7 @@ export class ParticleSystem {
       const speed = 22 + Math.random() * 68;
       this.particles.push({
         domainX,
+        domainY,
         pxOffsetX: 0,
         pxOffsetY: offsetY,
         vx: Math.cos(angle) * speed,
@@ -62,6 +63,7 @@ export class ParticleSystem {
       if (p.inTargetZone && p.isCalm && Math.random() < 0.25 && this.particles.length < this.maxParticles) {
         this.particles.push({
           domainX: p.x,
+          domainY: p.y ?? 50,
           pxOffsetX: (Math.random() - 0.5) * 20,
           pxOffsetY: (Math.random() - 0.5) * 20,
           vx: (Math.random() - 0.5) * 14,
@@ -99,6 +101,28 @@ export class ParticleSystem {
       const basePxX = viewport.x + (pt.domainX / PHYSICS_DEFAULTS.domainLength) * viewport.w;
       const x = basePxX + pt.pxOffsetX;
       const y = viewport.midY + pt.pxOffsetY;
+
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(x, y, pt.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Render particles onto 2D spatial arena canvas.
+   */
+  renderSpatial(ctx, viewport) {
+    if (this.particles.length === 0) return;
+    ctx.save();
+    for (const pt of this.particles) {
+      const alpha = Math.max(0, 1 - pt.life / pt.maxLife);
+      const basePxX = viewport.x + (pt.domainX / PHYSICS_DEFAULTS.domainLength) * viewport.w;
+      const basePxY = viewport.y + ((pt.domainY ?? 50) / 100) * viewport.h;
+      const x = basePxX + pt.pxOffsetX;
+      const y = basePxY + pt.pxOffsetY;
 
       ctx.globalAlpha = alpha;
       ctx.fillStyle = pt.color;
