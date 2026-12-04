@@ -14,6 +14,7 @@ export const GAME_META = Object.freeze({
 export const SCREENS = Object.freeze({
   MAIN_MENU: 'main-menu',
   LEVEL_SELECT: 'level-select',
+  CHAMBER_INTRO: 'chamber-intro',
   GAMEPLAY: 'gameplay',
   SETTINGS: 'settings',
   ACHIEVEMENTS: 'achievements',

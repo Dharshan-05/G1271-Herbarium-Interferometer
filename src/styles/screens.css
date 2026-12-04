@@ -1,12 +1,12 @@
-/* Screen layouts, navigation headers, overlays, and card grids */
+/* Screen layouts, navigation headers, overlays, and 11-screen reference layout */
 .screen-container {
-  width: min(1240px, 100%);
+  width: min(1300px, 100%);
   margin: 0 auto;
-  padding: clamp(1rem, 2.5vw, 2rem);
+  padding: clamp(0.85rem, 2vw, 1.5rem);
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.1rem;
   animation: screenFadeIn var(--dur-med) var(--ease-lab);
 }
 
@@ -35,136 +35,145 @@
   gap: 0.85rem;
 }
 
-/* Main Menu */
+.utility-icon-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Reference 1: Main Menu */
+.menu-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 1rem;
+}
+
 .menu-layout {
   display: grid;
-  grid-template-columns: minmax(320px, 1.05fr) minmax(300px, 0.95fr);
+  grid-template-columns: minmax(320px, 0.92fr) minmax(320px, 1.08fr);
   gap: 1.5rem;
   align-items: center;
   flex: 1;
 }
 
 .menu-hero-panel {
-  padding: clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(1.35rem, 2.5vw, 2.1rem);
   display: flex;
   flex-direction: column;
-  gap: 1.35rem;
+  gap: 1.05rem;
 }
 
-.menu-brand-row {
+.menu-stack-buttons {
   display: flex;
-  align-items: center;
-  gap: 1rem;
+  flex-direction: column;
+  gap: 0.62rem;
 }
 
-.menu-actions-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+.menu-stack-buttons .btn {
+  justify-content: flex-start;
+  padding: 0.72rem 1.15rem;
+  border-radius: 10px;
 }
 
-.menu-actions-grid .btn-full {
-  grid-column: 1 / -1;
+.menu-stack-buttons .btn-primary {
+  justify-content: center;
+  font-size: 1.02rem;
+  letter-spacing: 0.06em;
 }
 
 .menu-summary-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  padding-top: 0.5rem;
+  gap: 0.65rem;
+  padding-top: 0.35rem;
 }
 
 .summary-stat {
-  padding: 0.75rem 0.9rem;
+  padding: 0.65rem 0.8rem;
   border-radius: var(--radius-sm);
-  background: rgba(7, 22, 16, 0.8);
+  background: rgba(7, 22, 16, 0.82);
   border: 1px solid rgba(124, 214, 174, 0.16);
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.15rem;
 }
 
-.menu-preview-panel {
+.vessel-stage {
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
-}
-
-.menu-preview-canvas {
-  width: 100%;
-  height: 290px;
-  border-radius: var(--radius-md);
-  background: radial-gradient(circle at 50% 50%, rgba(16, 48, 36, 0.55), rgba(3, 9, 7, 0.95));
-  border: 1px solid rgba(46, 255, 150, 0.24);
-}
-
-/* Level Select */
-.filter-bar {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.85rem;
-  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 410px;
 }
 
-.filter-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.vessel-canvas {
+  width: 100%;
+  max-width: 360px;
+  height: 340px;
 }
 
+/* Reference 2: Level Select 5x4 Metallic Grid */
 .level-select-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.72fr);
   gap: 1.25rem;
   flex: 1;
-  min-height: 0;
+  align-items: start;
 }
 
-.level-grid-scroll {
-  overflow-y: auto;
-  max-height: calc(100dvh - 190px);
-  padding-right: 0.4rem;
-  scroll-behavior: smooth;
-}
-
-.level-grid-scroll::-webkit-scrollbar {
-  width: 8px;
-}
-
-.level-grid-scroll::-webkit-scrollbar-thumb {
-  background: rgba(46, 255, 150, 0.28);
-  border-radius: var(--radius-pill);
-}
-
-.level-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+.level-grid-panel {
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
   gap: 0.9rem;
 }
 
-.level-card {
-  padding: 1rem;
+.level-grid-5x4 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.72rem;
+}
+
+.level-tile {
+  aspect-ratio: 1 / 0.92;
+  padding: 0.6rem 0.45rem;
+  border-radius: 10px;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-  text-align: left;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  text-align: center;
   transition:
     transform var(--dur-fast) var(--ease-lab),
     border-color var(--dur-fast) var(--ease-lab),
     box-shadow var(--dur-fast) var(--ease-lab);
 }
 
-.level-card:hover:not(.is-locked),
-.level-card.is-selected {
+.level-tile-num {
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.level-tile:hover:not(.is-locked),
+.level-tile.is-selected {
   border-color: var(--accent-neon);
   box-shadow: var(--glow-neon);
   transform: translateY(-2px);
 }
 
-.level-card.is-locked {
-  opacity: 0.55;
+.level-tile.is-selected {
+  background: rgba(16, 52, 38, 0.9);
+}
+
+.level-tile.is-locked {
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -172,44 +181,43 @@
   padding: 1.15rem;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
-  align-self: start;
+  gap: 0.85rem;
   position: sticky;
   top: 1rem;
 }
 
 .level-mini-canvas {
   width: 100%;
-  height: 120px;
+  height: 170px;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(41, 242, 255, 0.24);
+  border: 1px solid rgba(41, 242, 255, 0.28);
   background: #040d0a;
 }
 
-/* Gameplay Layout */
+/* Reference 3: 3-Column Spatial 2D Gameplay Arena */
 .gameplay-shell {
-  width: min(1380px, 100%);
+  width: min(1440px, 100%);
   margin: 0 auto;
-  padding: 0.85rem clamp(0.75rem, 2vw, 1.5rem);
+  padding: 0.75rem clamp(0.65rem, 1.8vw, 1.35rem);
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.75rem;
 }
 
 .gameplay-hud-top {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 1rem;
-  padding: 0.65rem 1rem;
+  gap: 0.9rem;
+  padding: 0.55rem 1rem;
 }
 
 .hud-metrics {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(0.75rem, 2vw, 1.75rem);
+  gap: clamp(0.7rem, 1.8vw, 1.65rem);
   flex-wrap: wrap;
 }
 
@@ -217,34 +225,51 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 72px;
+  min-width: 68px;
 }
 
 .hud-actions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
-.gameplay-main {
+.gameplay-arena-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 0.9rem;
+  grid-template-columns: 270px minmax(0, 1fr) 310px;
+  gap: 0.85rem;
   min-height: 0;
 }
 
-.chamber-stage {
+.objective-sidebar,
+.control-deck {
+  padding: 0.9rem;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.75rem;
+  overflow-y: auto;
+}
+
+.mini-terrarium-canvas {
+  width: 100%;
+  height: 145px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(46, 255, 150, 0.22);
+  background: radial-gradient(circle at 50% 60%, rgba(15, 48, 35, 0.65), rgba(3, 9, 7, 0.95));
+}
+
+.arena-center-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
   min-height: 0;
 }
 
 .chamber-canvas-wrap {
   position: relative;
   flex: 1;
-  min-height: 360px;
+  min-height: 440px;
 }
 
 .chamber-canvas {
@@ -254,31 +279,23 @@
   touch-action: none;
 }
 
-.objective-banner {
-  padding: 0.6rem 0.95rem;
+.arena-bottom-bar {
+  padding: 0.5rem 0.85rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
-}
-
-.control-deck {
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  overflow-y: auto;
 }
 
 .emitter-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.42rem;
 }
 
 .tab-btn {
-  padding: 0.4rem 0.72rem;
+  padding: 0.38rem 0.68rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-metallic);
   background: rgba(9, 24, 19, 0.8);
@@ -295,13 +312,13 @@
 }
 
 .control-card {
-  padding: 0.85rem;
+  padding: 0.78rem;
   border-radius: var(--radius-sm);
   background: rgba(6, 19, 14, 0.78);
   border: 1px solid rgba(124, 214, 174, 0.16);
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .control-header {
@@ -314,12 +331,12 @@
 .phase-dial-row {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.75rem;
 }
 
 .phase-dial {
-  width: 68px;
-  height: 68px;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
   border: 2px solid var(--border-metallic-bright);
   background: radial-gradient(circle, rgba(20, 58, 43, 0.9), rgba(4, 13, 10, 0.98));
@@ -338,7 +355,7 @@
   left: 50%;
   top: 50%;
   width: 3px;
-  height: 26px;
+  height: 24px;
   background: var(--accent-cyan);
   border-radius: 2px;
   transform-origin: 50% 0%;
@@ -347,11 +364,20 @@
 
 .step-buttons {
   display: flex;
-  gap: 0.4rem;
+  gap: 0.35rem;
   flex-wrap: wrap;
 }
 
-/* Overlays & Modals */
+/* Chamber Intro Screen */
+.intro-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.95fr) minmax(300px, 1.05fr);
+  gap: 1.5rem;
+  align-items: center;
+  flex: 1;
+}
+
+/* Overlays & Modals (Pause, Victory, Failure, Reset Confirm) */
 .overlay-root {
   position: fixed;
   inset: 0;
@@ -360,7 +386,7 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: rgba(2, 7, 5, 0.78);
+  background: rgba(2, 7, 5, 0.8);
   backdrop-filter: blur(8px);
 }
 
@@ -370,32 +396,55 @@
 }
 
 .modal-card {
-  width: min(500px, 100%);
-  padding: 1.65rem;
+  width: min(560px, 100%);
+  padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 1rem;
+}
+
+.modal-card-wide {
+  width: min(680px, 100%);
+}
+
+.modal-split {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 1.15rem;
+  align-items: center;
 }
 
 .modal-metrics-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
+  gap: 0.6rem;
 }
 
 .modal-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
+  gap: 0.6rem;
   justify-content: flex-end;
 }
 
-/* Settings, Achievements, Tutorial */
-.settings-grid,
-.achievements-grid {
+/* Settings, Achievements, How-To-Play */
+.settings-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
   gap: 1rem;
+}
+
+.achievements-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.75fr);
+  gap: 1.2rem;
+  align-items: start;
+}
+
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
 }
 
 .setting-row {
@@ -403,14 +452,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.55rem 0;
+  padding: 0.5rem 0;
 }
 
 .achievement-card {
-  padding: 1rem;
+  padding: 0.9rem;
   display: flex;
   align-items: flex-start;
-  gap: 0.85rem;
+  gap: 0.8rem;
 }
 
 .achievement-card.is-locked {
@@ -419,7 +468,7 @@
 
 .tutorial-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+  grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.1fr);
   gap: 1.2rem;
 }
 
@@ -430,7 +479,7 @@
   z-index: 50;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.55rem;
   pointer-events: none;
 }
 
@@ -438,7 +487,7 @@
   pointer-events: auto;
   min-width: 260px;
   max-width: 340px;
-  padding: 0.85rem 1rem;
+  padding: 0.8rem 0.95rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--accent-neon);
   background: rgba(7, 25, 19, 0.96);
@@ -465,10 +514,11 @@
 }
 
 .tutorial-callout {
-  padding: 0.7rem 0.95rem;
+  padding: 0.6rem 0.85rem;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(41, 242, 255, 0.42);
   background: rgba(8, 35, 39, 0.82);
   color: #dffeff;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
 }
