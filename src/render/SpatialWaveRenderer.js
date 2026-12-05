@@ -53,12 +53,13 @@ export class SpatialWaveRenderer {
     this.canvas.height = Math.max(1, Math.floor(this.height * this.dpr));
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
-    const pad = 18;
+    const padX = 0;
+    const padY = 0;
     this.viewport = {
-      x: pad,
-      y: pad,
-      w: Math.max(120, this.width - pad * 2),
-      h: Math.max(120, this.height - pad * 2)
+      x: padX,
+      y: padY,
+      w: Math.max(120, this.width - padX * 2),
+      h: Math.max(120, this.height - padY * 2)
     };
   }
 

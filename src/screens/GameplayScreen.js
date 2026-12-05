@@ -1,21 +1,19 @@
 import { OVERLAYS, SCREENS } from '../config/constants.js';
-import { renderGameHeader } from '../components/GameHeader.js';
-import { renderWaveLegend } from '../components/WaveLegend.js';
 import { getLevelConfig } from '../levels/levels.js';
 import { ScoringEngine } from '../physics/ScoringEngine.js';
 import { SimulationEngine } from '../physics/SimulationEngine.js';
-import { drawContainmentVessel } from '../render/BotanicalSpecimenRenderer.js';
 import { SpatialWaveRenderer } from '../render/SpatialWaveRenderer.js';
 import { EmitterControlDeck } from '../ui/EmitterControlDeck.js';
-import { iconReset, iconSound, iconStar } from '../ui/Icons.js';
+import { iconPause, iconReset, iconSound, iconStar, renderEmblem } from '../ui/Icons.js';
 import { InputController } from '../ui/InputController.js';
 
 /**
- * Spatial 2D Gameplay Screen matching Reference 3:
- * - Top HUD: Emblem, Level X/20, Projected Stars, Timer, Moves, Pause, Sound, Settings
- * - Left Panel: Objective, Live Mini Specimen Terrarium, Disturbance/Threshold, Hints, Reset & Undo
- * - Center: Dominant 2D Spatial Wave Arena + Legend & Lock Status Bar
- * - Right Panel: Emitter Selection, Phase/Amplitude/Freq/Pos Controls, Submit CTA
+ * Full-Bleed Holographic 2D Spatial Gameplay Screen (v2).
+ * - Full-screen 2D wave simulation canvas (100vw × 100dvh)
+ * - Floating top HUD capsules (Chamber, Stars/Score/Time/Moves, Audio/Settings/Pause)
+ * - Floating collapsible Mission & Telemetry pod (Objective, RMS, Stability, Lock Status)
+ * - Floating rotary Emitter Control Pods (Emitter A / B / ...)
+ * - Floating bottom-center Action Dock (Reset, Undo, Legend, Submit)
  */
 export class GameplayScreen {
   constructor({ sceneManager, store, eventBus, particles = null }) {
@@ -48,80 +46,144 @@ export class GameplayScreen {
     this.sim = new SimulationEngine(levelConfig, this.eventBus);
     this.eventBus.emit('sim:started', { levelId: this.levelId });
 
-    const primarySpec = this.sim.specimens[0] || { name: 'Fern Spore', species: 'fern', calmThreshold: 0.24 };
+    const primarySpec = this.sim.specimens[0] || {
+      name: 'Fern Spore',
+      species: 'fern',
+      calmThreshold: 0.24
+    };
     const { muted } = this.store.get().settings;
     const movesDisplay = levelConfig.moveLimit ? `0 / ${levelConfig.moveLimit}` : '0';
+    const chamberNum = String(levelConfig.id).padStart(2, '0');
 
     root.innerHTML = `
-      <div class="gameplay-shell">
-        ${renderGameHeader({ levelConfig, primarySpec, muted, movesDisplay })}
+      <div class="gameplay-stage">
+        <div class="arena-canvas-layer">
+          <canvas id="chamber-canvas" class="chamber-canvas" aria-label="Spatial 2D wave interference arena"></canvas>
+        </div>
+        <div class="arena-vignette"></div>
+        <div class="arena-reticle arena-reticle--tl"></div>
+        <div class="arena-reticle arena-reticle--tr"></div>
+        <div class="arena-reticle arena-reticle--bl"></div>
+        <div class="arena-reticle arena-reticle--br"></div>
 
-        <div class="gameplay-arena-grid">
-          <!-- LEFT OBJECTIVE PANEL -->
-          <aside class="panel-glass objective-sidebar" aria-label="Chamber Objective">
-            <div class="control-header">
-              <h2 class="section-heading">OBJECTIVE</h2>
-              <span class="badge badge-neon">${primarySpec.name}</span>
+        <!-- FLOATING TOP HUD CAPSULES -->
+        <header class="hud-float-top">
+          <div class="hud-pill">
+            ${renderEmblem(30)}
+            <div style="display:flex;flex-direction:column;line-height:1.15;">
+              <span class="label-meta" style="font-size:0.66rem;color:var(--accent-cyan);">CHAMBER ${chamberNum} / 20</span>
+              <strong style="font-size:0.9rem;color:var(--text-primary);">${levelConfig.name}</strong>
+            </div>
+          </div>
+
+          <div class="hud-pill">
+            <div class="hud-metrics">
+              <div class="hud-metric-item">
+                <span class="label-meta" style="font-size:0.62rem;">Stars</span>
+                <div class="star-row" id="hud-stars">
+                  ${iconStar(true, 13)}${iconStar(true, 13)}${iconStar(true, 13)}
+                </div>
+              </div>
+              <div class="hud-metric-item">
+                <span class="label-meta" style="font-size:0.62rem;">Score</span>
+                <span class="mono" id="hud-score" style="font-weight:700;font-size:0.86rem;color:var(--accent-neon);">0</span>
+              </div>
+              <div class="hud-metric-item">
+                <span class="label-meta" style="font-size:0.62rem;">Time</span>
+                <span class="mono" id="hud-timer" style="font-weight:700;font-size:0.86rem;">0.0s</span>
+              </div>
+              <div class="hud-metric-item">
+                <span class="label-meta" style="font-size:0.62rem;">Moves</span>
+                <span class="mono" id="hud-moves" style="font-weight:700;font-size:0.86rem;">${movesDisplay}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-pill">
+            <div class="hud-actions">
+              <button class="btn btn-icon" id="btn-hud-sound" type="button" title="Toggle Sound" aria-label="Toggle Sound">
+                ${iconSound(muted, 16)}
+              </button>
+              <button class="btn btn-icon" id="btn-hud-settings" type="button" title="Settings" aria-label="Settings">
+                ⚙
+              </button>
+              <button class="btn btn-icon" id="btn-hud-pause" type="button" title="Pause (Esc)" aria-label="Pause">
+                ${iconPause(16)}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- FLOATING COLLAPSIBLE MISSION & TELEMETRY POD -->
+        <aside class="mission-pod" id="mission-pod">
+          <div class="mission-pod-head">
+            <div style="display:flex;align-items:center;gap:0.45rem;min-width:0;">
+              <span class="badge badge-cyan" style="font-size:0.62rem;">TELEMETRY</span>
+              <strong style="font-size:0.82rem;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${primarySpec.name}</strong>
+            </div>
+            <button class="btn btn-sm" id="btn-toggle-mission" type="button" aria-label="Collapse Telemetry" title="Collapse / Expand">▾</button>
+          </div>
+
+          <div class="mission-pod-body">
+            <p class="mission-summary-text" style="font-size:0.76rem;color:var(--text-secondary);line-height:1.38;margin:0;">
+              ${levelConfig.summary || 'Stabilize the botanical specimen inside the target zone.'}
+            </p>
+
+            <div class="mission-telemetry-grid">
+              <div class="telemetry-chip">
+                <span class="label-meta" style="font-size:0.62rem;">Target RMS</span>
+                <span class="mono" id="hud-target-rms" style="font-size:0.78rem;color:var(--accent-cyan);font-weight:700;">-- / ${primarySpec.calmThreshold.toFixed(2)}</span>
+              </div>
+              <div class="telemetry-chip">
+                <span class="label-meta" style="font-size:0.62rem;">Cancel</span>
+                <span class="mono" id="hud-cancel" style="font-size:0.78rem;color:var(--accent-neon);font-weight:700;">0%</span>
+              </div>
             </div>
 
-            <p style="font-size:0.84rem;line-height:1.45;">${levelConfig.summary}</p>
+            <div style="display:flex;flex-direction:column;gap:0.25rem;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="label-meta" style="font-size:0.64rem;">Stability</span>
+                <span class="mono" id="hud-stability" style="font-size:0.75rem;color:var(--accent-neon);font-weight:700;">0%</span>
+              </div>
+              <div class="telemetry-bar-track">
+                <div class="telemetry-bar-fill" id="hud-stability-bar"></div>
+              </div>
+            </div>
 
-            <canvas id="mini-terrarium-canvas" class="mini-terrarium-canvas" width="230" height="145"></canvas>
-
-            <div class="control-card">
-              <div class="control-header">
-                <span class="telemetry-label">Status</span>
-                <span id="hud-disturb-badge" class="badge badge-coral">Unstable</span>
-              </div>
-              <div class="control-header">
-                <span class="telemetry-label">Target RMS</span>
-                <span id="hud-target-rms" class="font-mono" style="color:var(--text-primary);">0.00 / ${primarySpec.calmThreshold.toFixed(2)}</span>
-              </div>
-              <div class="control-header">
-                <span class="telemetry-label">Stability</span>
-                <span id="hud-stability" class="font-mono" style="color:var(--accent-neon);">0%</span>
-              </div>
-              <div class="control-header">
-                <span class="telemetry-label">Cancellation</span>
-                <span id="hud-cancel" class="font-mono" style="color:var(--accent-cyan);">0%</span>
-              </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">
+              <span class="badge badge-coral" id="hud-disturb-badge" style="font-size:0.64rem;">Unstable</span>
+              <span class="badge badge-amber" id="hud-lock-status" style="font-size:0.64rem;">Calibrating Field</span>
             </div>
 
             ${
-              this.guided && levelConfig.tutorialHint
-                ? `<div id="tutorial-callout" class="tutorial-callout">${levelConfig.tutorialHint}</div>`
-                : this.store.get().settings.showControlHints
-                ? `<div class="muted-copy" style="font-size:0.76rem;">Keys: ←/→ Phase · ↑/↓ Amp · Space +180° · 1–4 Emitter</div>`
+              this.guided
+                ? `<div class="tutorial-callout" id="tutorial-callout" style="font-size:0.74rem;padding:0.48rem 0.62rem;">
+                    ${levelConfig.tutorialHint || 'Rotate the Phase Dial and tune Amplitude until wave interference stabilizes the specimen.'}
+                   </div>`
                 : ''
             }
+          </div>
+        </aside>
 
-            <div style="margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
-              <button id="btn-hud-reset" class="btn btn-sm" type="button">${iconReset(14)} Reset</button>
-              <button id="btn-hud-undo" class="btn btn-sm" type="button" disabled>Undo</button>
-            </div>
-          </aside>
+        <!-- FLOATING ROTARY EMITTER CONTROL PODS -->
+        <div class="emitter-pods-dock" id="emitter-pods-dock"></div>
 
-          <!-- CENTER SPATIAL 2D WAVE ARENA -->
-          <section class="arena-center-col" aria-label="Spatial 2D Wave Arena">
-            <div class="chamber-frame chamber-canvas-wrap">
-              <canvas id="chamber-canvas" class="chamber-canvas"></canvas>
-            </div>
-            ${renderWaveLegend()}
-          </section>
-
-          <!-- RIGHT CONTROLS PANEL -->
-          <aside id="control-deck" class="panel-glass control-deck" aria-label="Emitter Controls">
-            <div class="control-header">
-              <h2 class="section-heading">CONTROLS</h2>
-              <span id="deck-emitter-count" class="badge badge-cyan">${this.sim.getPlayerEmitters().length} Emitters</span>
-            </div>
-            <div id="emitter-tabs" class="emitter-tabs"></div>
-            <div id="emitter-controls-body" style="display:flex;flex-direction:column;gap:0.65rem;"></div>
-
-            <button id="btn-hud-submit" class="btn btn-primary" type="button" style="margin-top:auto;width:100%;">
-              ▶ SUBMIT
-            </button>
-          </aside>
+        <!-- FLOATING BOTTOM-CENTER ACTION DOCK -->
+        <div class="action-dock-float">
+          <button class="btn btn-sm" id="btn-hud-reset" type="button" title="Reset Chamber (R)">
+            ${iconReset(14)} Reset
+          </button>
+          <button class="btn btn-sm" id="btn-hud-undo" type="button" disabled title="Undo">
+            ↶ Undo
+          </button>
+          <div class="wave-legend-inline" aria-hidden="true">
+            <span class="legend-dot"><i style="color:#ff365d;background:#ff365d;"></i>Disturbance</span>
+            <span class="legend-dot"><i style="color:#00e5ff;background:#00e5ff;"></i>Emitter</span>
+            <span class="legend-dot"><i style="color:#00ff85;background:#00ff85;"></i>Calm</span>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-hud-submit" type="button" style="padding:0.46rem 1.05rem;border-radius:999px;font-weight:700;">
+            ▶ SUBMIT
+          </button>
         </div>
       </div>
     `;
@@ -130,18 +192,25 @@ export class GameplayScreen {
     this.renderer = new SpatialWaveRenderer(canvas, this.store, this.particles);
     this.renderer.resize();
 
-    this.controlDeck = new EmitterControlDeck({
-      tabsEl: root.querySelector('#emitter-tabs'),
-      bodyEl: root.querySelector('#emitter-controls-body'),
-      getSim: () => this.sim,
-      getSelectedIndex: () => this.selectedEmitterIdx,
-      onSelectIndex: (idx) => {
+    const podsDock = root.querySelector('#emitter-pods-dock');
+    this.controlDeck = new EmitterControlDeck(podsDock, {
+      onSelectEmitter: (idx) => {
+        if (this.selectedEmitterIdx === idx) return;
         this.selectedEmitterIdx = idx;
         this.store.patch({ selectedEmitterIndex: idx });
-        this.controlDeck.render();
+        this.controlDeck.render(this.sim, this.selectedEmitterIdx);
+      },
+      onAdjust: (idx, param, val, extra) => {
+        if (!this.sim) return;
+        this.selectedEmitterIdx = idx;
+        this.sim.adjustEmitter(idx, param, val, extra);
+        this.controlDeck.syncValues(this.sim, this.selectedEmitterIdx);
+      },
+      onCommit: () => {
+        this.sim?.commitGesture();
       }
     });
-    this.controlDeck.render();
+    this.controlDeck.render(this.sim, this.selectedEmitterIdx);
 
     this.inputController = new InputController({
       canvas,
@@ -150,11 +219,10 @@ export class GameplayScreen {
       getSelectedIndex: () => this.selectedEmitterIdx,
       onSelectEmitter: (idx) => {
         this.selectedEmitterIdx = idx;
-        this.controlDeck.render();
+        this.controlDeck.render(this.sim, this.selectedEmitterIdx);
       },
       onSyncControls: () => {
-        const em = this.sim.getPlayerEmitters()[this.selectedEmitterIdx];
-        if (em) this.controlDeck.syncWidgets(em);
+        this.controlDeck.syncValues(this.sim, this.selectedEmitterIdx);
       },
       onTogglePause: () => this.togglePause(),
       onRestart: () => this.restartChamber()
@@ -162,14 +230,22 @@ export class GameplayScreen {
 
     this.bindHudEvents(root);
     this.subscribeSimulationEvents();
-    this.startLoop(root, primarySpec.species);
+    this.startLoop(root);
   }
 
   bindHudEvents(root) {
+    const missionPod = root.querySelector('#mission-pod');
+    const toggleBtn = root.querySelector('#btn-toggle-mission');
+    toggleBtn?.addEventListener('click', () => {
+      const collapsed = missionPod.classList.toggle('is-collapsed');
+      toggleBtn.textContent = collapsed ? '▸' : '▾';
+      this.eventBus.emit('ui:click');
+    });
+
     root.querySelector('#btn-hud-sound')?.addEventListener('click', (e) => {
       const nextMuted = !this.store.get().settings.muted;
       this.store.updateSettings({ muted: nextMuted });
-      e.currentTarget.innerHTML = iconSound(nextMuted);
+      e.currentTarget.innerHTML = iconSound(nextMuted, 16);
       this.eventBus.emit('ui:click');
     });
 
@@ -186,7 +262,7 @@ export class GameplayScreen {
     root.querySelector('#btn-hud-undo')?.addEventListener('click', () => {
       this.eventBus.emit('ui:click');
       if (this.sim?.undo()) {
-        this.controlDeck?.render();
+        this.controlDeck?.syncValues(this.sim, this.selectedEmitterIdx);
       }
     });
 
@@ -209,7 +285,7 @@ export class GameplayScreen {
 
     this.onResize = () => this.renderer?.resize();
     window.addEventListener('resize', this.onResize);
-    const wrap = root.querySelector('.chamber-canvas-wrap');
+    const wrap = root.querySelector('.arena-canvas-layer');
     if (wrap && typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => this.renderer?.resize());
       this.resizeObserver.observe(wrap);
@@ -221,7 +297,11 @@ export class GameplayScreen {
       this.eventBus.on('sim:won', (result) => {
         const primarySpec = this.sim?.specimens[0];
         this.sceneManager.openOverlay(OVERLAYS.LEVEL_COMPLETE, {
-          result: { ...result, species: primarySpec?.species || 'fern', specimenName: primarySpec?.name || 'Fern Spore' },
+          result: {
+            ...result,
+            species: primarySpec?.species || 'fern',
+            specimenName: primarySpec?.name || 'Fern Spore'
+          },
           onReplay: () => this.restartChamber()
         });
       })
@@ -242,12 +322,13 @@ export class GameplayScreen {
     );
   }
 
-  startLoop(root, speciesKey) {
+  startLoop(root) {
     const scoreEl = root.querySelector('#hud-score');
     const starsEl = root.querySelector('#hud-stars');
     const cancelEl = root.querySelector('#hud-cancel');
     const targetRmsEl = root.querySelector('#hud-target-rms');
     const stabilityEl = root.querySelector('#hud-stability');
+    const stabilityBar = root.querySelector('#hud-stability-bar');
     const disturbBadge = root.querySelector('#hud-disturb-badge');
     const timerEl = root.querySelector('#hud-timer');
     const movesEl = root.querySelector('#hud-moves');
@@ -255,8 +336,6 @@ export class GameplayScreen {
     const submitBtn = root.querySelector('#btn-hud-submit');
     const lockBadge = root.querySelector('#hud-lock-status');
     const tutorialCallout = root.querySelector('#tutorial-callout');
-    const miniTerrarium = root.querySelector('#mini-terrarium-canvas');
-    const miniCtx = miniTerrarium ? miniTerrarium.getContext('2d') : null;
 
     this.lastFrameTime = performance.now();
     const tick = (now) => {
@@ -274,16 +353,6 @@ export class GameplayScreen {
         this.renderer.render(this.sim, this.selectedEmitterIdx);
       }
 
-      if (this.sim && miniCtx && miniTerrarium) {
-        const allCalm = this.sim.specimens.every((s) => s.isCalm);
-        const reduced = this.store.get().settings.reducedMotion;
-        drawContainmentVessel(miniCtx, miniTerrarium.width, miniTerrarium.height, {
-          species: speciesKey,
-          state: allCalm ? 'stabilized' : 'vibrant',
-          time: reduced ? 0 : this.sim.simTime
-        });
-      }
-
       if (this.sim) {
         if (scoreEl) scoreEl.textContent = this.sim.liveScore.toLocaleString();
         if (cancelEl) cancelEl.textContent = `${Math.round(this.sim.cancellationPercent)}%`;
@@ -292,9 +361,9 @@ export class GameplayScreen {
           if (targetRmsEl) {
             targetRmsEl.textContent = `${primarySp.regionRms.toFixed(2)} / ${primarySp.calmThreshold.toFixed(2)}`;
           }
-          if (stabilityEl) {
-            stabilityEl.textContent = `${Math.round(primarySp.stabilityPercent)}%`;
-          }
+          const stabPct = Math.round(primarySp.stabilityPercent);
+          if (stabilityEl) stabilityEl.textContent = `${stabPct}%`;
+          if (stabilityBar) stabilityBar.style.width = `${Math.max(0, Math.min(100, stabPct))}%`;
         }
 
         if (starsEl) {
@@ -306,7 +375,7 @@ export class GameplayScreen {
             moves: this.sim.moves,
             parMoves: this.sim.parMoves
           }).stars;
-          starsEl.innerHTML = [1, 2, 3].map((n) => iconStar(n <= proj, 14)).join('');
+          starsEl.innerHTML = [1, 2, 3].map((n) => iconStar(n <= proj, 13)).join('');
         }
 
         if (disturbBadge) {
@@ -366,12 +435,10 @@ export class GameplayScreen {
         }
 
         if (tutorialCallout && this.sim.cancellationPercent >= 85) {
-          tutorialCallout.style.borderColor = 'rgba(46, 255, 150, 0.55)';
+          tutorialCallout.style.borderColor = 'rgba(0, 255, 133, 0.55)';
           tutorialCallout.textContent =
-            'Destructive interference achieved around the specimen! Hold steady or click SUBMIT to lock containment.';
+            'Destructive interference achieved! Hold steady or click SUBMIT to lock containment.';
         }
-
-        this.controlDeck?.updateDynamicReadouts();
       }
 
       this.rafId = window.requestAnimationFrame(tick);
@@ -421,7 +488,6 @@ export class GameplayScreen {
     this.unsubs.forEach((fn) => fn());
     this.unsubs = [];
     this.inputController?.destroy();
-    this.controlDeck?.destroy();
     this.sim = null;
     this.renderer = null;
   }

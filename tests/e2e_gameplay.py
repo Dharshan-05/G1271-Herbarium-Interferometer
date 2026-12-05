@@ -30,7 +30,7 @@ def main():
         # 1. Start Chamber 01
         page.click("#btn-play")
         page.wait_for_selector("#chamber-canvas")
-        page.wait_for_selector("#mini-terrarium-canvas")
+        page.wait_for_selector("#mission-pod")
         page.wait_for_selector("#slider-phase")
         page.wait_for_timeout(150)
         if SCREENSHOT_DIR:
@@ -63,7 +63,7 @@ def main():
         # 4. Advance to Chamber 02 -> Pause -> Resume -> Reset
         page.click("#btn-complete-next")
         page.wait_for_timeout(150)
-        assert "LEVEL 2 / 20" in page.locator(".gameplay-hud-top").inner_text()
+        assert "CHAMBER 02 / 20" in page.locator(".hud-float-top").inner_text()
 
         page.click("#btn-hud-pause")
         page.wait_for_selector("#btn-pause-resume")
@@ -122,7 +122,7 @@ def main():
         for _ in range(8):
             if page.locator("#btn-over-retry").is_visible():
                 break
-            page.click('[data-phase-delta="5"]')
+            page.click('[data-phase-delta="15"]')
             page.wait_for_timeout(40)
             if page.locator("#btn-over-retry").is_visible():
                 break

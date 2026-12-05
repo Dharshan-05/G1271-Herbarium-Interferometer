@@ -187,7 +187,7 @@ export function drawContainmentVessel(ctx, w, h, opts = {}) {
 }
 
 /**
- * Draw compact top-down / holographic botanical specimen sprite inside the 2D arena.
+ * Draw prominent holographic botanical specimen centerpiece inside the 2D arena.
  */
 export function drawArenaSpecimen(ctx, px, py, specimen, simTime) {
   const spec = SPECIMEN_SPECIES[specimen.species] || SPECIMEN_SPECIES.fern;
@@ -199,51 +199,93 @@ export function drawArenaSpecimen(ctx, px, py, specimen, simTime) {
     : spec.petalColor;
 
   ctx.save();
-  // Soft radial aura
-  const auraR = 26 + Math.sin(simTime * 3.5) * 2;
-  const aura = ctx.createRadialGradient(px, py, 3, px, py, auraR);
-  aura.addColorStop(0, specimen.isCalm ? 'rgba(46, 255, 150, 0.42)' : 'rgba(255, 92, 119, 0.34)');
+  // Deep bioluminescent radial aura
+  const auraR = 52 + Math.sin(simTime * 3.2) * 3;
+  const aura = ctx.createRadialGradient(px, py, 4, px, py, auraR);
+  aura.addColorStop(0, specimen.isCalm ? 'rgba(0, 255, 133, 0.42)' : 'rgba(255, 54, 93, 0.34)');
+  aura.addColorStop(0.5, specimen.isCalm ? 'rgba(0, 229, 255, 0.16)' : 'rgba(155, 67, 255, 0.14)');
   aura.addColorStop(1, 'transparent');
   ctx.fillStyle = aura;
   ctx.beginPath();
   ctx.arc(px, py, auraR, 0, Math.PI * 2);
   ctx.fill();
 
+  // Outer rotating holographic calibration ring
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.rotate(simTime * 0.35);
+  ctx.beginPath();
+  ctx.arc(0, 0, 36, 0, Math.PI * 2);
+  ctx.setLineDash([6, 6]);
+  ctx.strokeStyle = specimen.isCalm ? 'rgba(0, 229, 255, 0.48)' : 'rgba(255, 77, 109, 0.42)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  ctx.restore();
+
   // Stabilization lock progress ring
   ctx.beginPath();
-  ctx.arc(px, py, 16, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(158, 192, 177, 0.28)';
-  ctx.lineWidth = 2.4;
+  ctx.arc(px, py, 27, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(158, 192, 177, 0.24)';
+  ctx.lineWidth = 2.6;
   ctx.stroke();
 
   if (lockRatio > 0) {
     ctx.beginPath();
-    ctx.arc(px, py, 16, -Math.PI * 0.5, -Math.PI * 0.5 + lockRatio * Math.PI * 2);
-    ctx.strokeStyle = '#2EFF96';
-    ctx.lineWidth = 3.2;
+    ctx.arc(px, py, 27, -Math.PI * 0.5, -Math.PI * 0.5 + lockRatio * Math.PI * 2);
+    ctx.strokeStyle = '#00ff85';
+    ctx.lineWidth = 3.6;
+    ctx.shadowColor = '#00ff85';
+    ctx.shadowBlur = 10;
     ctx.stroke();
+    ctx.shadowBlur = 0;
   }
 
-  // Stylized multi-leaf botanical crown
+  // Stylized multi-layered botanical flora crown
   ctx.translate(px, py);
-  const leaves = specimen.species === 'lotus' ? 6 : specimen.species === 'orchid' ? 5 : 4;
+  const leaves = specimen.species === 'lotus' ? 8 : specimen.species === 'orchid' ? 6 : 5;
   for (let i = 0; i < leaves; i += 1) {
-    const a = (i / leaves) * Math.PI * 2 + simTime * 0.2;
+    const a = (i / leaves) * Math.PI * 2 + simTime * 0.18;
     ctx.save();
     ctx.rotate(a);
     ctx.fillStyle = baseColor;
-    ctx.globalAlpha = 0.85;
+    ctx.globalAlpha = 0.88;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(6, -5, 11.5, 0);
-    ctx.quadraticCurveTo(6, 5, 0, 0);
+    ctx.quadraticCurveTo(10, -8.5, 20, 0);
+    ctx.quadraticCurveTo(10, 8.5, 0, 0);
+    ctx.fill();
+
+    // Inner luminous vein
+    ctx.strokeStyle = 'rgba(242, 255, 249, 0.6)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(2, 0);
+    ctx.lineTo(15, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Inner secondary petals
+  for (let i = 0; i < leaves; i += 1) {
+    const a = ((i + 0.5) / leaves) * Math.PI * 2 - simTime * 0.12;
+    ctx.save();
+    ctx.rotate(a);
+    ctx.fillStyle = specimen.isCalm ? '#00e5ff' : '#9b43ff';
+    ctx.globalAlpha = 0.72;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(6, -4.5, 11.5, 0);
+    ctx.quadraticCurveTo(6, 4.5, 0, 0);
     ctx.fill();
     ctx.restore();
   }
 
+  // Glowing golden stamen core
   ctx.beginPath();
-  ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
-  ctx.fillStyle = '#F5C451';
+  ctx.arc(0, 0, 5.4, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFE47A';
+  ctx.shadowColor = '#F5C451';
+  ctx.shadowBlur = 10;
   ctx.fill();
   ctx.restore();
 }
