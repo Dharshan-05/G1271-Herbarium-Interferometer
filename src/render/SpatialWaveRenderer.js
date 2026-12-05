@@ -7,6 +7,7 @@ import {
 import { drawArenaSpecimen } from './BotanicalSpecimenRenderer.js';
 
 const WAVE_COLORS = Object.freeze({
+  red: '#FF4D6D',
   blue: '#38BDF8',
   cyan: '#29F2FF',
   violet: '#A855F7',
@@ -34,6 +35,7 @@ export class SpatialWaveRenderer {
     this._fieldCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
     this._fieldCtx = this._fieldCanvas ? this._fieldCanvas.getContext('2d') : null;
     this._imageData = null;
+    this._activeCache = [];
   }
 
   resize() {
@@ -143,14 +145,16 @@ export class SpatialWaveRenderer {
 
     const data = this._imageData.data;
     const t = sim.simTime;
-    const activeEmitters = sim.emitters.filter((em) => em.enabled && em.amplitude > 0);
+    const emList = this._activeCache;
+    emList.length = 0;
 
-    // Pre-extract emitter scalars for tight inner loop performance
-    const emList = activeEmitters.map((em) => {
+    for (let i = 0; i < sim.emitters.length; i += 1) {
+      const em = sim.emitters[i];
+      if (!em.enabled || em.amplitude <= 0) continue;
       const mod = em.modulationDepth
         ? 1 + em.modulationDepth * Math.sin((em.modulationFreq ?? 1.2) * t)
         : 1;
-      return {
+      emList.push({
         em,
         x: em.x,
         y: em.y ?? 50,
@@ -158,8 +162,8 @@ export class SpatialWaveRenderer {
         alpha: em.attenuationAlpha ?? 0.008,
         k: em.k,
         phaseShift: -em.omega * t + degToRad(em.phaseDeg)
-      };
-    });
+      });
+    }
 
     let ptr = 0;
     for (let py = 0; py < gh; py += 1) {
@@ -279,7 +283,7 @@ export class SpatialWaveRenderer {
       const cy = this.toPxY(em.y ?? 50);
       const phi = degToRad(em.phaseDeg);
       const wavelength = (2 * Math.PI) / em.k;
-      const baseColor = WAVE_COLORS[em.waveColor] || (em.isDisturbance ? WAVE_COLORS.violet : WAVE_COLORS.blue);
+      const baseColor = WAVE_COLORS[em.waveColor] || (em.isDisturbance ? WAVE_COLORS.red : WAVE_COLORS.blue);
 
       // Wavefront crest condition: k * r - omega * t + phi = pi/2 + 2*pi*n
       const phaseOffset = (em.omega * sim.simTime - phi + Math.PI * 0.5) / em.k;
@@ -387,10 +391,17 @@ export class SpatialWaveRenderer {
 
       const color = !em.enabled
         ? '#5F8273'
-        : WAVE_COLORS[em.waveColor] || (em.isDisturbance ? '#A855F7' : '#38BDF8');
+        : WAVE_COLORS[em.waveColor] || (em.isDisturbance ? WAVE_COLORS.red : WAVE_COLORS.blue);
 
       ctx.save();
-      if (isSelected) {
+      if (em.isDisturbance) {
+        const pulse = 1 + Math.sin(simTime * 4.5) * 0.12;
+        ctx.beginPath();
+        ctx.arc(px, py, 20 * pulse, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 77, 109, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      } else if (isSelected) {
         const pulse = 1 + Math.sin(simTime * 5) * 0.09;
         ctx.beginPath();
         ctx.arc(px, py, 21 * pulse, 0, Math.PI * 2);
