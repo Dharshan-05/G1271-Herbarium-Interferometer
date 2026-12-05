@@ -1,4 +1,4 @@
-import { GRAPHICS_QUALITY, OVERLAYS, SCREENS } from '../config/constants.js';
+import { DEFAULT_SETTINGS, GRAPHICS_QUALITY, OVERLAYS, SCREENS } from '../config/constants.js';
 
 /**
  * Settings screen managing Master/Music/SFX audio volumes, mute state,
@@ -119,6 +119,23 @@ export class SettingsScreen {
               </button>
             </div>
 
+            <div class="setting-row">
+              <div>
+                <div>Show Keyboard Hints</div>
+                <span class="muted-copy" style="font-size:0.8rem;">Display shortcut strip in the Objective panel</span>
+              </div>
+              <button
+                id="toggle-hints"
+                class="toggle-switch"
+                type="button"
+                role="switch"
+                aria-checked="${settings.showControlHints}"
+                aria-label="Show keyboard hints"
+              >
+                <span class="toggle-switch-knob"></span>
+              </button>
+            </div>
+
             <div class="hairline-divider"></div>
 
             <div class="setting-row">
@@ -127,6 +144,7 @@ export class SettingsScreen {
                 <div class="muted-copy" style="font-size:0.8rem;">Clear unlocked chambers, stars, and badges</div>
               </div>
               <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button id="btn-reset-settings" class="btn btn-sm" type="button">Reset Settings</button>
                 <button id="btn-reset-progress" class="btn btn-sm btn-danger" type="button">Reset Progress</button>
                 <button id="btn-apply-settings" class="btn btn-sm btn-primary" type="button">Apply</button>
               </div>
@@ -200,6 +218,24 @@ export class SettingsScreen {
         });
       }
       this.render(root);
+    });
+
+    root.querySelector('#toggle-hints')?.addEventListener('click', (e) => {
+      const next = !this.store.get().settings.showControlHints;
+      this.store.updateSettings({ showControlHints: next });
+      e.currentTarget.setAttribute('aria-checked', String(next));
+      this.eventBus.emit('ui:click');
+    });
+
+    root.querySelector('#btn-reset-settings')?.addEventListener('click', () => {
+      this.eventBus.emit('ui:click');
+      this.store.updateSettings({ ...DEFAULT_SETTINGS });
+      this.render(root);
+      this.eventBus.emit('toast:show', {
+        title: 'Settings Restored',
+        message: 'Audio, graphics, and control preferences reset to defaults.',
+        tone: 'cyan'
+      });
     });
 
     root.querySelector('#btn-apply-settings')?.addEventListener('click', () => {

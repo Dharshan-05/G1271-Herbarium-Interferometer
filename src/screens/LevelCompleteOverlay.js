@@ -72,7 +72,7 @@ export class LevelCompleteOverlay {
           ${
             hasNext
               ? `<button id="btn-complete-next" class="btn btn-primary" type="button">NEXT LEVEL</button>`
-              : `<button id="btn-complete-levels" class="btn btn-primary" type="button">ALL CHAMBERS</button>`
+              : `<button id="btn-complete-campaign" class="btn btn-primary" type="button">CAMPAIGN COMPLETE</button>`
           }
         </div>
       </div>
@@ -108,9 +108,9 @@ export class LevelCompleteOverlay {
       this.sceneManager.navigate(SCREENS.GAMEPLAY, { levelId: levelId + 1 });
     });
 
-    root.querySelector('#btn-complete-levels')?.addEventListener('click', () => {
+    root.querySelector('#btn-complete-campaign')?.addEventListener('click', () => {
       this.eventBus.emit('ui:click');
-      this.sceneManager.navigate(SCREENS.LEVEL_SELECT);
+      this.sceneManager.navigate(SCREENS.CAMPAIGN_COMPLETE);
     });
   }
 

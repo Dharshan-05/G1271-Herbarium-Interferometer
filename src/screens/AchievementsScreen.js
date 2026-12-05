@@ -50,6 +50,7 @@ export class AchievementsScreen {
                       <span class="badge ${isUnlocked ? 'badge-neon' : ''}">${isUnlocked ? '✓ Unlocked' : 'Locked'}</span>
                     </div>
                     <p class="muted-copy" style="font-size:0.82rem;">${item.description}</p>
+                    ${item.reward ? `<span class="font-mono" style="font-size:0.72rem;color:var(--accent-cyan);">Reward: ${item.reward}</span>` : ''}
                   </div>
                 </article>
               `;

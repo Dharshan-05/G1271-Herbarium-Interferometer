@@ -38,9 +38,9 @@ def main():
         page.click("#btn-levels")
         page.wait_for_selector(".level-tile")
         assert page.locator(".level-tile").count() == 20
-        page.click('[data-filter="Expert"]')
-        assert page.locator(".level-tile").count() == 5
-        page.click('[data-filter="All"]')
+        page.click('[data-section="Section 5"]')
+        assert page.locator(".level-tile").count() == 4
+        page.click('[data-section="All"]')
         assert page.locator(".level-tile").count() == 20
         page.wait_for_timeout(100)
         if SCREENSHOT_DIR:
@@ -94,8 +94,13 @@ def main():
         page.click("#toggle-motion")
         page.click("#btn-settings-back")
 
-        # 6. Responsive tablet (768x1024) and mobile (390x844) overflow checks
-        for vp in [{"width": 768, "height": 1024}, {"width": 390, "height": 844}]:
+        # 6. Responsive desktop/laptop/tablet/mobile overflow checks
+        for vp in [
+            {"width": 1920, "height": 1080},
+            {"width": 1280, "height": 720},
+            {"width": 768, "height": 1024},
+            {"width": 390, "height": 844}
+        ]:
             page.set_viewport_size(vp)
             page.wait_for_timeout(100)
             overflow = page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")

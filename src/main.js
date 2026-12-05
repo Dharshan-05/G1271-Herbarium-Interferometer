@@ -20,10 +20,12 @@ import { SaveSystem } from './persistence/SaveSystem.js';
 import { ProgressionManager } from './progression/ProgressionManager.js';
 import { AchievementSystem } from './progression/AchievementSystem.js';
 
+import { TransitionLayer } from './components/TransitionLayer.js';
 import { MainMenuScreen } from './screens/MainMenuScreen.js';
 import { LevelSelectScreen } from './screens/LevelSelectScreen.js';
 import { ChamberIntroScreen } from './screens/ChamberIntroScreen.js';
 import { GameplayScreen } from './screens/GameplayScreen.js';
+import { CampaignCompleteScreen } from './screens/CampaignCompleteScreen.js';
 import { SettingsScreen } from './screens/SettingsScreen.js';
 import { AchievementsScreen } from './screens/AchievementsScreen.js';
 import { HowToPlayScreen } from './screens/HowToPlayScreen.js';
@@ -62,15 +64,17 @@ function bootstrap() {
   const audioEngine = new AudioEngine(store, eventBus);
   new LabAmbience(audioEngine, eventBus);
   new SoundEffects(audioEngine, eventBus);
-  const particles = new ParticleSystem(eventBus, store);
+  const particleSystem = new ParticleSystem(eventBus, store);
+  new TransitionLayer(eventBus, store);
   new ToastManager(toastRoot, eventBus);
 
-  const deps = { sceneManager, store, eventBus, particles };
+  const deps = { sceneManager, store, eventBus, particles: particleSystem };
 
   sceneManager.registerScreen(SCREENS.MAIN_MENU, new MainMenuScreen(deps));
   sceneManager.registerScreen(SCREENS.LEVEL_SELECT, new LevelSelectScreen(deps));
   sceneManager.registerScreen(SCREENS.CHAMBER_INTRO, new ChamberIntroScreen(deps));
   sceneManager.registerScreen(SCREENS.GAMEPLAY, new GameplayScreen(deps));
+  sceneManager.registerScreen(SCREENS.CAMPAIGN_COMPLETE, new CampaignCompleteScreen(deps));
   sceneManager.registerScreen(SCREENS.SETTINGS, new SettingsScreen(deps));
   sceneManager.registerScreen(SCREENS.ACHIEVEMENTS, new AchievementsScreen(deps));
   sceneManager.registerScreen(SCREENS.HOW_TO_PLAY, new HowToPlayScreen(deps));

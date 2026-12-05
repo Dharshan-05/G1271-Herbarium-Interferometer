@@ -1,11 +1,13 @@
-import { GAME_META, OVERLAYS, SCREENS } from '../config/constants.js';
+import { OVERLAYS, SCREENS } from '../config/constants.js';
+import { renderGameHeader } from '../components/GameHeader.js';
+import { renderWaveLegend } from '../components/WaveLegend.js';
 import { getLevelConfig } from '../levels/levels.js';
 import { ScoringEngine } from '../physics/ScoringEngine.js';
 import { SimulationEngine } from '../physics/SimulationEngine.js';
 import { drawContainmentVessel } from '../render/BotanicalSpecimenRenderer.js';
 import { SpatialWaveRenderer } from '../render/SpatialWaveRenderer.js';
 import { EmitterControlDeck } from '../ui/EmitterControlDeck.js';
-import { iconPause, iconReset, iconSound, iconStar, renderEmblem } from '../ui/Icons.js';
+import { iconReset, iconSound, iconStar } from '../ui/Icons.js';
 import { InputController } from '../ui/InputController.js';
 
 /**
@@ -52,43 +54,7 @@ export class GameplayScreen {
 
     root.innerHTML = `
       <div class="gameplay-shell">
-        <header class="panel-glass gameplay-hud-top" aria-label="Chamber Telemetry">
-          <div style="display:flex;align-items:center;gap:0.65rem;">
-            ${renderEmblem(32)}
-            <div>
-              <div style="display:flex;align-items:center;gap:0.5rem;">
-                <span class="badge badge-cyan font-mono">LEVEL ${levelConfig.id} / ${GAME_META.totalLevels}</span>
-                <strong style="font-size:0.94rem;">${levelConfig.name}</strong>
-              </div>
-              <div class="muted-copy" style="font-size:0.74rem;">${levelConfig.difficulty} · ${primarySpec.name}</div>
-            </div>
-          </div>
-
-          <div class="hud-metrics">
-            <div class="hud-metric-item">
-              <span class="telemetry-label">Stars</span>
-              <span id="hud-stars" class="star-row">${[1, 2, 3].map((n) => iconStar(n <= 3, 14)).join('')}</span>
-            </div>
-            <div class="hud-metric-item">
-              <span class="telemetry-label">Score</span>
-              <span id="hud-score" class="telemetry-value">0</span>
-            </div>
-            <div class="hud-metric-item">
-              <span class="telemetry-label">${levelConfig.timeLimit ? 'Remaining' : 'Time'}</span>
-              <span id="hud-timer" class="telemetry-value">0.0s</span>
-            </div>
-            <div class="hud-metric-item">
-              <span class="telemetry-label">Moves</span>
-              <span id="hud-moves" class="telemetry-value">${movesDisplay}</span>
-            </div>
-          </div>
-
-          <div class="hud-actions">
-            <button id="btn-hud-sound" class="btn btn-icon" type="button" aria-label="Toggle mute" title="Mute / Unmute">${iconSound(muted)}</button>
-            <button id="btn-hud-settings" class="btn btn-sm" type="button" title="Settings">Settings</button>
-            <button id="btn-hud-pause" class="btn btn-icon" type="button" aria-label="Pause simulation" title="Pause (Esc)">${iconPause()}</button>
-          </div>
-        </header>
+        ${renderGameHeader({ levelConfig, primarySpec, muted, movesDisplay })}
 
         <div class="gameplay-arena-grid">
           <!-- LEFT OBJECTIVE PANEL -->
@@ -124,7 +90,9 @@ export class GameplayScreen {
             ${
               this.guided && levelConfig.tutorialHint
                 ? `<div id="tutorial-callout" class="tutorial-callout">${levelConfig.tutorialHint}</div>`
-                : `<div class="muted-copy" style="font-size:0.76rem;">Keys: ←/→ Phase · ↑/↓ Amp · Space +180° · 1–4 Emitter</div>`
+                : this.store.get().settings.showControlHints
+                ? `<div class="muted-copy" style="font-size:0.76rem;">Keys: ←/→ Phase · ↑/↓ Amp · Space +180° · 1–4 Emitter</div>`
+                : ''
             }
 
             <div style="margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
@@ -138,16 +106,7 @@ export class GameplayScreen {
             <div class="chamber-frame chamber-canvas-wrap">
               <canvas id="chamber-canvas" class="chamber-canvas"></canvas>
             </div>
-
-            <div class="panel-metallic arena-bottom-bar">
-              <div style="display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;font-size:0.76rem;color:var(--text-secondary);">
-                <span><span style="color:#FF4D6D;">●</span> Disturbance</span>
-                <span><span style="color:#38BDF8;">●</span> Emitter A</span>
-                <span><span style="color:#A855F7;">●</span> Emitter B</span>
-                <span><span style="color:#2EFF96;">■</span> Target Zone</span>
-              </div>
-              <span id="hud-lock-status" class="badge badge-amber" aria-live="polite">Calibrating</span>
-            </div>
+            ${renderWaveLegend()}
           </section>
 
           <!-- RIGHT CONTROLS PANEL -->
