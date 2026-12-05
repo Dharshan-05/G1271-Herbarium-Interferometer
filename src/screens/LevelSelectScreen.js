@@ -1,20 +1,27 @@
 import { DIFFICULTY, SCREENS } from '../config/constants.js';
+import { renderLevelCard } from '../components/LevelCard.js';
 import { LEVEL_METADATA } from '../levels/levelCatalog.js';
 import { getLevelConfig } from '../levels/levels.js';
 import { evaluateTotalSpatialWave } from '../physics/SpatialWaveMath.js';
-import { iconLock, iconStar } from '../ui/Icons.js';
+
+const SECTIONS = [
+  { id: 'All', label: 'All', range: [1, 20] },
+  { id: 'Section 1', label: 'I. Foundation', range: [1, 4] },
+  { id: 'Section 2', label: 'II. Calibration', range: [5, 8] },
+  { id: 'Section 3', label: 'III. Interference', range: [9, 12] },
+  { id: 'Section 4', label: 'IV. Spatial', range: [13, 16] },
+  { id: 'Section 5', label: 'V. Quantum', range: [17, 20] }
+];
 
 /**
- * Level Selection screen matching Reference 2:
- * Centered header, difficulty filter pills, 5x4 metallic numbered card grid (1–20),
- * and right-side chamber briefing panel with 2D spatial interference preview.
+ * SCREEN 02 — Level Selection across 5 difficulty sections and 20 metallic cards.
  */
 export class LevelSelectScreen {
   constructor({ sceneManager, store, eventBus }) {
     this.sceneManager = sceneManager;
     this.store = store;
     this.eventBus = eventBus;
-    this.activeFilter = 'All';
+    this.activeSection = 'All';
     this.selectedLevelId = 1;
   }
 
@@ -26,15 +33,14 @@ export class LevelSelectScreen {
 
   render(root, animate = false) {
     const { progress } = this.store.get();
-    const difficulties = ['All', DIFFICULTY.FUNDAMENTAL, DIFFICULTY.INTERMEDIATE, DIFFICULTY.ADVANCED, DIFFICULTY.EXPERT];
-    const filtered =
-      this.activeFilter === 'All'
-        ? LEVEL_METADATA
-        : LEVEL_METADATA.filter((lvl) => lvl.difficulty === this.activeFilter);
+    const activeSecObj = SECTIONS.find((s) => s.id === this.activeSection) || SECTIONS[0];
+    const [minId, maxId] = activeSecObj.range;
+    const filtered = LEVEL_METADATA.filter((lvl) => lvl.id >= minId && lvl.id <= maxId);
 
     const previewMeta =
       LEVEL_METADATA.find((lvl) => lvl.id === this.selectedLevelId) || LEVEL_METADATA[0];
     const previewCfg = getLevelConfig(previewMeta.id);
+    const previewSpec = (previewCfg.specimens || previewCfg.payloads || [])[0] || {};
     const previewStats = progress.completedLevels[previewMeta.id];
     const previewUnlocked = previewMeta.id <= progress.unlockedLevel;
 
@@ -45,22 +51,20 @@ export class LevelSelectScreen {
             <button id="btn-back-menu" class="btn btn-sm" type="button">← Back</button>
             <div>
               <h1 class="screen-heading">LEVEL SELECT</h1>
-              <p class="muted-copy" style="font-size:0.82rem;">Choose your chamber challenge (20 Botanical Chambers)</p>
+              <p class="muted-copy" style="font-size:0.82rem;">Five Research Sectors · 20 Botanical Chambers</p>
             </div>
           </div>
-          <div class="filter-pills" role="tablist" aria-label="Difficulty filter">
-            ${difficulties
-              .map(
-                (diff) => `
+          <div class="filter-pills" role="tablist" aria-label="Difficulty sections">
+            ${SECTIONS.map(
+              (sec) => `
               <button
                 type="button"
-                class="tab-btn ${this.activeFilter === diff ? 'is-active' : ''}"
-                data-filter="${diff}"
+                class="tab-btn ${this.activeSection === sec.id ? 'is-active' : ''}"
+                data-section="${sec.id}"
                 role="tab"
-                aria-selected="${this.activeFilter === diff}"
-              >${diff}</button>`
-              )
-              .join('')}
+                aria-selected="${this.activeSection === sec.id}"
+              >${sec.label}</button>`
+            ).join('')}
           </div>
         </header>
 
@@ -71,24 +75,13 @@ export class LevelSelectScreen {
                 .map((lvl) => {
                   const isUnlocked = lvl.id <= progress.unlockedLevel;
                   const record = progress.completedLevels[lvl.id];
-                  const stars = record?.stars || 0;
-                  const isSelected = lvl.id === this.selectedLevelId;
-
-                  return `
-                    <button
-                      type="button"
-                      class="panel-metallic level-card level-tile ${isUnlocked ? '' : 'is-locked'} ${isSelected ? 'is-selected' : ''}"
-                      data-level-id="${lvl.id}"
-                      aria-label="Level ${lvl.id}: ${lvl.name}${isUnlocked ? '' : ' (Locked)'}"
-                    >
-                      <span class="level-tile-num">${lvl.id}</span>
-                      ${
-                        isUnlocked
-                          ? `<div class="star-row">${[1, 2, 3].map((n) => iconStar(n <= stars, 13)).join('')}</div>`
-                          : `<span class="badge" style="padding:0.15rem 0.4rem;">${iconLock(12)}</span>`
-                      }
-                    </button>
-                  `;
+                  return renderLevelCard({
+                    lvl,
+                    isUnlocked,
+                    isSelected: lvl.id === this.selectedLevelId,
+                    stars: record?.stars || 0,
+                    completed: Boolean(record)
+                  });
                 })
                 .join('')}
             </div>
@@ -100,6 +93,10 @@ export class LevelSelectScreen {
               <span class="badge ${this.getDifficultyBadgeClass(previewMeta.difficulty)}">${previewMeta.difficulty}</span>
             </div>
             <h2 class="screen-heading" style="font-size:1.15rem;">${previewMeta.name}</h2>
+            <div class="control-header">
+              <span class="telemetry-label">Specimen</span>
+              <span class="badge badge-neon">${previewSpec.name || 'Fern Spore'}</span>
+            </div>
             <canvas id="level-preview-canvas" class="level-mini-canvas" width="320" height="170"></canvas>
             <p class="muted-copy" style="font-size:0.84rem;"><strong>Objective:</strong> ${previewCfg.summary}</p>
             <div class="hairline-divider"></div>
@@ -166,8 +163,8 @@ export class LevelSelectScreen {
         const mag = Math.min(1, Math.abs(val) / 1.5);
         ctx.fillStyle =
           val >= 0
-            ? `rgba(41, 242, 255, ${0.08 + mag * 0.42})`
-            : `rgba(168, 85, 247, ${0.08 + mag * 0.42})`;
+            ? `rgba(0, 229, 255, ${0.08 + mag * 0.42})`
+            : `rgba(155, 67, 255, ${0.08 + mag * 0.42})`;
         ctx.fillRect(gx * cellW, gy * cellH, cellW + 1, cellH + 1);
       }
     }
@@ -177,7 +174,7 @@ export class LevelSelectScreen {
       const py = ((em.y ?? 50) / 100) * h;
       ctx.beginPath();
       ctx.arc(px, py, 5, 0, Math.PI * 2);
-      ctx.fillStyle = em.isDisturbance ? '#A855F7' : '#38BDF8';
+      ctx.fillStyle = em.isDisturbance ? '#FF365D' : '#00E5FF';
       ctx.fill();
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 1;
@@ -190,7 +187,7 @@ export class LevelSelectScreen {
       const ty = ((sp.targetY ?? 50) / 100) * h;
       ctx.beginPath();
       ctx.arc(tx, ty, 7, 0, Math.PI * 2);
-      ctx.fillStyle = '#2EFF96';
+      ctx.fillStyle = '#00FF85';
       ctx.fill();
     }
   }
@@ -201,10 +198,10 @@ export class LevelSelectScreen {
       this.sceneManager.navigate(SCREENS.MAIN_MENU);
     });
 
-    root.querySelectorAll('[data-filter]').forEach((btn) => {
+    root.querySelectorAll('[data-section]').forEach((btn) => {
       btn.addEventListener('click', () => {
         this.eventBus.emit('ui:click');
-        this.activeFilter = btn.getAttribute('data-filter');
+        this.activeSection = btn.getAttribute('data-section');
         this.render(root, false);
       });
     });
