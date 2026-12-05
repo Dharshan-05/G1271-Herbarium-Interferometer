@@ -1,12 +1,13 @@
-/* Laboratory shell & layered environment */
+/* AAA Futuristic Botanical Research Facility Surfaces */
 .lab-shell {
   position: relative;
   min-height: 100dvh;
   width: 100%;
   background:
-    radial-gradient(circle at 22% 18%, rgba(20, 74, 52, 0.34) 0%, transparent 52%),
-    radial-gradient(circle at 80% 78%, rgba(11, 58, 63, 0.25) 0%, transparent 48%),
-    linear-gradient(165deg, var(--bg-obsidian) 0%, var(--bg-emerald-deep) 55%, #020504 100%);
+    radial-gradient(circle at 20% 18%, rgba(0, 201, 120, 0.16) 0%, transparent 48%),
+    radial-gradient(circle at 82% 76%, rgba(0, 169, 214, 0.14) 0%, transparent 46%),
+    radial-gradient(circle at 52% 50%, rgba(108, 40, 217, 0.08) 0%, transparent 55%),
+    linear-gradient(165deg, var(--bg-obsidian) 0%, var(--bg-emerald-deep) 52%, #020807 100%);
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
@@ -27,11 +28,11 @@
   pointer-events: none;
   z-index: 1;
   background:
-    radial-gradient(circle at center, transparent 48%, rgba(2, 6, 5, 0.72) 100%),
+    radial-gradient(circle at center, transparent 46%, rgba(2, 11, 10, 0.78) 100%),
     repeating-linear-gradient(
       0deg,
-      rgba(46, 255, 150, 0.015) 0px,
-      rgba(46, 255, 150, 0.015) 1px,
+      rgba(0, 255, 133, 0.014) 0px,
+      rgba(0, 255, 133, 0.014) 1px,
       transparent 1px,
       transparent 4px
     );
@@ -47,9 +48,9 @@
   min-height: 100dvh;
 }
 
-/* Glassmorphic Laboratory Instrument Panels */
+/* Holographic Sci-Fi Glass Panels with Metallic Corner Brackets */
 .panel-glass {
-  background: var(--surface-glass);
+  background: var(--surface-panel);
   border: 1px solid var(--border-metallic);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-chamber);
@@ -66,9 +67,9 @@
   padding: 1px;
   background: linear-gradient(
     135deg,
-    rgba(46, 255, 150, 0.28),
-    rgba(41, 242, 255, 0.08) 45%,
-    rgba(124, 214, 174, 0.12) 100%
+    rgba(0, 255, 133, 0.34),
+    rgba(0, 229, 255, 0.16) 48%,
+    rgba(155, 67, 255, 0.14) 100%
   );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
@@ -79,27 +80,29 @@
 }
 
 .panel-metallic {
-  background: linear-gradient(180deg, rgba(13, 34, 26, 0.88) 0%, rgba(6, 18, 14, 0.94) 100%);
+  background: var(--surface-metallic);
   border: 1px solid var(--border-alloy);
   border-radius: var(--radius-md);
   box-shadow:
-    inset 0 1px 0 rgba(164, 242, 203, 0.12),
-    0 12px 32px rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(0, 229, 255, 0.14),
+    0 14px 36px rgba(0, 0, 0, 0.62);
+  position: relative;
 }
 
+/* Ornate Metallic Arena Frame matching Reference Sheet */
 .chamber-frame {
-  background: linear-gradient(180deg, rgba(4, 13, 10, 0.96) 0%, rgba(7, 22, 17, 0.92) 100%);
-  border: 1px solid rgba(46, 255, 150, 0.28);
+  background: linear-gradient(180deg, rgba(2, 11, 10, 0.96) 0%, rgba(6, 23, 19, 0.94) 100%);
+  border: 2px solid rgba(0, 229, 255, 0.34);
   border-radius: var(--radius-lg);
   box-shadow:
-    inset 0 0 42px rgba(0, 0, 0, 0.72),
-    inset 0 1px 0 rgba(41, 242, 255, 0.16),
-    0 20px 55px rgba(0, 0, 0, 0.72);
+    inset 0 0 46px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(0, 255, 133, 0.24),
+    0 0 28px rgba(0, 229, 255, 0.12),
+    0 24px 60px rgba(0, 0, 0, 0.76);
   position: relative;
   overflow: hidden;
 }
 
-/* Corner metallic calibration brackets */
 .bracketed {
   position: relative;
 }
@@ -107,9 +110,9 @@
 .bracketed::after {
   content: '';
   position: absolute;
-  inset: 8px;
+  inset: 6px;
   border-radius: calc(var(--radius-md) - 4px);
-  border: 1px solid rgba(41, 242, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.1);
   pointer-events: none;
 }
 
@@ -119,17 +122,31 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(46, 255, 150, 0.3) 20%,
-    rgba(41, 242, 255, 0.25) 80%,
+    rgba(0, 255, 133, 0.35) 22%,
+    rgba(0, 229, 255, 0.32) 78%,
     transparent 100%
   );
 }
 
-/* Low graphics fallback removes expensive backdrop blur */
+/* Screen Transition Layer */
+.transition-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: radial-gradient(circle at center, rgba(0, 255, 133, 0.12), rgba(2, 11, 10, 0.92));
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.transition-layer.is-active {
+  opacity: 1;
+}
+
 body.gfx-low .panel-glass {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  background: rgba(7, 20, 15, 0.95);
+  background: rgba(5, 19, 16, 0.96);
 }
 
 body.reduced-motion *,

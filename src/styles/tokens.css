@@ -1,49 +1,58 @@
 :root {
-  /* Core Palette: Deep Botanical Obsidian & Bioluminescent Telemetry */
-  --bg-obsidian: #030706;
-  --bg-emerald-deep: #071611;
-  --bg-emerald-mid: #0c231b;
-  --surface-glass: rgba(9, 25, 19, 0.76);
-  --surface-glass-strong: rgba(7, 20, 15, 0.9);
-  --surface-elevated: rgba(14, 36, 28, 0.84);
+  /* Authoritative G1271 Sci-Fi Botanical Palette */
+  --bg-obsidian: #020b0a;
+  --bg-emerald-deep: #061713;
+  --bg-emerald-mid: #0a211b;
 
-  /* Metallic Borders & Hairlines */
-  --border-metallic: rgba(124, 214, 174, 0.22);
-  --border-metallic-bright: rgba(46, 255, 150, 0.45);
-  --border-cyan: rgba(41, 242, 255, 0.36);
-  --border-alloy: #234136;
+  --surface-glass: rgba(6, 23, 19, 0.82);
+  --surface-glass-strong: rgba(4, 15, 13, 0.94);
+  --surface-panel: linear-gradient(165deg, rgba(10, 33, 27, 0.88) 0%, rgba(3, 14, 12, 0.95) 100%);
+  --surface-metallic: linear-gradient(180deg, rgba(14, 42, 35, 0.9) 0%, rgba(5, 18, 15, 0.96) 100%);
 
-  /* Spectral Accents */
-  --accent-neon: #2eff96;
-  --accent-neon-soft: rgba(46, 255, 150, 0.16);
-  --accent-cyan: #29f2ff;
-  --accent-cyan-soft: rgba(41, 242, 255, 0.14);
-  --accent-amber: #f5c451;
-  --accent-amber-soft: rgba(245, 196, 81, 0.16);
-  --accent-coral: #ff5c77;
-  --accent-coral-soft: rgba(255, 92, 119, 0.16);
+  /* Spectral Energy Accents */
+  --accent-neon: #00ff85;
+  --accent-emerald: #00c978;
+  --accent-neon-soft: rgba(0, 255, 133, 0.14);
 
-  /* Typography Ink */
-  --text-primary: #eaf7f0;
-  --text-secondary: #9ec0b1;
-  --text-muted: #5f8273;
+  --accent-cyan: #00e5ff;
+  --accent-cyan-deep: #00a9d6;
+  --accent-cyan-soft: rgba(0, 229, 255, 0.14);
 
-  /* Typography Families */
+  --accent-violet: #9b43ff;
+  --accent-violet-deep: #6c28d9;
+  --accent-violet-soft: rgba(155, 67, 255, 0.16);
+
+  --accent-amber: #ffb83f;
+  --accent-amber-soft: rgba(255, 184, 63, 0.16);
+
+  --accent-coral: #ff365d;
+  --accent-coral-soft: rgba(255, 54, 93, 0.16);
+
+  /* Metallic Frames & Hairlines */
+  --border-metallic: rgba(0, 229, 255, 0.22);
+  --border-metallic-bright: rgba(0, 255, 133, 0.52);
+  --border-alloy: #1a3f36;
+
+  /* Ink */
+  --text-primary: #f2fff9;
+  --text-secondary: #9abbb0;
+  --text-muted: #5b7d72;
+
+  /* Typography */
   --font-sans: 'Space Grotesk', 'Aptos', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
 
-  /* Radii & Spacing */
+  /* Radii & Shadows */
   --radius-sm: 6px;
   --radius-md: 12px;
-  --radius-lg: 18px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
 
-  /* Shadows & Glows */
-  --shadow-chamber: 0 22px 60px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(173, 255, 214, 0.09);
-  --glow-neon: 0 0 18px rgba(46, 255, 150, 0.28);
-  --glow-cyan: 0 0 18px rgba(41, 242, 255, 0.26);
+  --shadow-chamber: 0 24px 64px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(0, 255, 133, 0.12);
+  --glow-neon: 0 0 20px rgba(0, 255, 133, 0.34);
+  --glow-cyan: 0 0 20px rgba(0, 229, 255, 0.3);
+  --glow-violet: 0 0 18px rgba(155, 67, 255, 0.34);
 
-  /* Transitions */
   --ease-lab: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 150ms;
   --dur-med: 260ms;

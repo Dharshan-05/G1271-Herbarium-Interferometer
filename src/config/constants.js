@@ -16,6 +16,7 @@ export const SCREENS = Object.freeze({
   LEVEL_SELECT: 'level-select',
   CHAMBER_INTRO: 'chamber-intro',
   GAMEPLAY: 'gameplay',
+  CAMPAIGN_COMPLETE: 'campaign-complete',
   SETTINGS: 'settings',
   ACHIEVEMENTS: 'achievements',
   HOW_TO_PLAY: 'how-to-play'
@@ -69,5 +70,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   sfxVolume: 0.85,
   muted: false,
   graphicsQuality: GRAPHICS_QUALITY.HIGH,
-  reducedMotion: false
+  reducedMotion: false,
+  fineStepMode: false,
+  showControlHints: true
 });

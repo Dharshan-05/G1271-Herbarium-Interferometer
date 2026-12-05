@@ -1,29 +1,30 @@
-/* Interactive buttons, precision dials, sliders, and status badges */
+/* Holographic sci-fi buttons, precision sliders, inline steppers, and status pills */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
   min-height: 42px;
-  padding: 0.65rem 1.25rem;
-  border-radius: var(--radius-sm);
+  padding: 0.6rem 1.2rem;
+  border-radius: 9px;
   font-weight: 600;
-  font-size: 0.92rem;
-  letter-spacing: 0.02em;
-  border: 1px solid var(--border-metallic);
-  background: rgba(12, 34, 26, 0.85);
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+  border: 1px solid rgba(0, 229, 255, 0.26);
+  background: linear-gradient(180deg, rgba(12, 38, 32, 0.92) 0%, rgba(5, 20, 16, 0.96) 100%);
   color: var(--text-primary);
+  box-shadow: inset 0 1px 0 rgba(242, 255, 249, 0.08);
   transition:
     transform var(--dur-fast) var(--ease-lab),
     border-color var(--dur-fast) var(--ease-lab),
     box-shadow var(--dur-fast) var(--ease-lab),
-    background-color var(--dur-fast) var(--ease-lab);
+    background var(--dur-fast) var(--ease-lab);
 }
 
 .btn:hover:not(:disabled) {
   border-color: var(--accent-neon);
-  background: rgba(18, 49, 37, 0.92);
-  box-shadow: var(--glow-neon);
+  background: linear-gradient(180deg, rgba(16, 52, 43, 0.96) 0%, rgba(7, 27, 22, 0.98) 100%);
+  box-shadow: var(--glow-neon), inset 0 1px 0 rgba(0, 255, 133, 0.2);
   transform: translateY(-1px);
 }
 
@@ -45,38 +46,38 @@ select:focus-visible {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, rgba(25, 138, 86, 0.92) 0%, rgba(16, 98, 70, 0.95) 100%);
-  border-color: rgba(46, 255, 150, 0.65);
-  color: #f4fff9;
-  box-shadow: 0 0 22px rgba(46, 255, 150, 0.22);
+  background: linear-gradient(135deg, #00c978 0%, #008c56 55%, #006b42 100%);
+  border-color: var(--accent-neon);
+  color: #f2fff9;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 24px rgba(0, 255, 133, 0.34), inset 0 1px 0 rgba(242, 255, 249, 0.32);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, rgba(35, 168, 106, 0.98) 0%, rgba(20, 122, 88, 0.98) 100%);
-  box-shadow: 0 0 26px rgba(46, 255, 150, 0.42);
+  background: linear-gradient(135deg, #00ff85 0%, #00b86e 60%, #008652 100%);
+  box-shadow: 0 0 30px rgba(0, 255, 133, 0.55), inset 0 1px 0 rgba(242, 255, 249, 0.45);
 }
 
 .btn-cyan {
-  border-color: rgba(41, 242, 255, 0.48);
-  background: rgba(11, 41, 46, 0.85);
-  color: #dffeff;
+  border-color: rgba(0, 229, 255, 0.52);
+  background: linear-gradient(135deg, rgba(0, 169, 214, 0.35) 0%, rgba(6, 33, 39, 0.92) 100%);
+  color: #e4fcff;
 }
 
 .btn-cyan:hover:not(:disabled) {
   border-color: var(--accent-cyan);
   box-shadow: var(--glow-cyan);
-  background: rgba(15, 56, 62, 0.94);
 }
 
 .btn-danger {
-  border-color: rgba(255, 92, 119, 0.48);
-  background: rgba(56, 17, 26, 0.82);
-  color: #ffe8ec;
+  border-color: rgba(255, 54, 93, 0.55);
+  background: linear-gradient(135deg, rgba(132, 18, 42, 0.65) 0%, rgba(44, 10, 18, 0.92) 100%);
+  color: #ffe8ee;
 }
 
 .btn-danger:hover:not(:disabled) {
   border-color: var(--accent-coral);
-  box-shadow: 0 0 18px rgba(255, 92, 119, 0.35);
+  box-shadow: 0 0 20px rgba(255, 54, 93, 0.42);
 }
 
 .btn-icon {
@@ -86,9 +87,9 @@ select:focus-visible {
 }
 
 .btn-sm {
-  min-height: 34px;
-  padding: 0.38rem 0.78rem;
-  font-size: 0.82rem;
+  min-height: 32px;
+  padding: 0.34rem 0.7rem;
+  font-size: 0.8rem;
 }
 
 /* Status Chips & Difficulty Badges */
@@ -101,32 +102,38 @@ select:focus-visible {
   font-size: 0.74rem;
   font-weight: 600;
   border: 1px solid var(--border-metallic);
-  background: rgba(10, 30, 23, 0.82);
+  background: rgba(6, 23, 19, 0.86);
   color: var(--text-secondary);
 }
 
 .badge-neon {
-  border-color: rgba(46, 255, 150, 0.45);
+  border-color: rgba(0, 255, 133, 0.5);
   background: var(--accent-neon-soft);
   color: var(--accent-neon);
 }
 
 .badge-cyan {
-  border-color: rgba(41, 242, 255, 0.45);
+  border-color: rgba(0, 229, 255, 0.5);
   background: var(--accent-cyan-soft);
   color: var(--accent-cyan);
 }
 
+.badge-violet {
+  border-color: rgba(155, 67, 255, 0.55);
+  background: var(--accent-violet-soft);
+  color: #d4a6ff;
+}
+
 .badge-amber {
-  border-color: rgba(245, 196, 81, 0.45);
+  border-color: rgba(255, 184, 63, 0.55);
   background: var(--accent-amber-soft);
   color: var(--accent-amber);
 }
 
 .badge-coral {
-  border-color: rgba(255, 92, 119, 0.45);
+  border-color: rgba(255, 54, 93, 0.55);
   background: var(--accent-coral-soft);
-  color: var(--accent-coral);
+  color: #ff7a95;
 }
 
 /* Precision Range Sliders */
@@ -134,9 +141,9 @@ select:focus-visible {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 10px;
+  height: 9px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, rgba(46, 255, 150, 0.25), rgba(41, 242, 255, 0.25));
+  background: linear-gradient(90deg, rgba(0, 255, 133, 0.26), rgba(0, 229, 255, 0.28));
   border: 1px solid var(--border-alloy);
   outline: none;
   cursor: pointer;
@@ -146,12 +153,12 @@ select:focus-visible {
 .input-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #d6fff0, var(--accent-neon));
-  border: 2px solid #04130d;
-  box-shadow: 0 0 12px rgba(46, 255, 150, 0.6);
+  background: radial-gradient(circle at 35% 35%, #f2fff9, var(--accent-neon));
+  border: 2px solid #020b0a;
+  box-shadow: 0 0 12px rgba(0, 255, 133, 0.72);
   transition: transform var(--dur-fast) var(--ease-lab);
 }
 
@@ -160,16 +167,16 @@ select:focus-visible {
 }
 
 .input-range::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: var(--accent-neon);
-  border: 2px solid #04130d;
-  box-shadow: 0 0 12px rgba(46, 255, 150, 0.6);
+  border: 2px solid #020b0a;
+  box-shadow: 0 0 12px rgba(0, 255, 133, 0.72);
 }
 
 .input-range:disabled {
-  opacity: 0.4;
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
@@ -178,16 +185,16 @@ select:focus-visible {
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 48px;
+  width: 50px;
   height: 26px;
   border-radius: var(--radius-pill);
-  background: rgba(12, 32, 25, 0.9);
+  background: rgba(6, 23, 19, 0.94);
   border: 1px solid var(--border-metallic);
   transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 
 .toggle-switch[aria-checked='true'] {
-  background: rgba(25, 128, 82, 0.85);
+  background: rgba(0, 201, 120, 0.75);
   border-color: var(--accent-neon);
 }
 
@@ -201,7 +208,7 @@ select:focus-visible {
 }
 
 .toggle-switch[aria-checked='true'] .toggle-switch-knob {
-  transform: translateX(24px);
-  background: #eafff5;
-  box-shadow: 0 0 10px rgba(46, 255, 150, 0.7);
+  transform: translateX(25px);
+  background: #f2fff9;
+  box-shadow: 0 0 10px rgba(0, 255, 133, 0.85);
 }

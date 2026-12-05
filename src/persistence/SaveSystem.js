@@ -59,7 +59,9 @@ export class SaveSystem {
       sfxVolume: clamp01(s.sfxVolume, DEFAULT_SETTINGS.sfxVolume),
       muted: Boolean(s.muted),
       graphicsQuality: validQuality,
-      reducedMotion: Boolean(s.reducedMotion)
+      reducedMotion: Boolean(s.reducedMotion),
+      fineStepMode: Boolean(s.fineStepMode),
+      showControlHints: s.showControlHints !== undefined ? Boolean(s.showControlHints) : true
     };
 
     const p = raw.progress && typeof raw.progress === 'object' ? raw.progress : {};

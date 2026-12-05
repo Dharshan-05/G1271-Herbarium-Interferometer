@@ -99,6 +99,16 @@
   gap: 0.15rem;
 }
 
+.menu-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 1.1rem;
+  font-size: 0.8rem;
+}
+
 .vessel-stage {
   padding: 1.25rem;
   display: flex;
@@ -266,10 +276,36 @@
   min-height: 0;
 }
 
+.chamber-frame::before,
+.chamber-frame::after {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: var(--accent-neon);
+  border-style: solid;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.chamber-frame::before {
+  top: 8px;
+  left: 8px;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 6px;
+}
+
+.chamber-frame::after {
+  bottom: 8px;
+  right: 8px;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 6px;
+}
+
 .chamber-canvas-wrap {
   position: relative;
   flex: 1;
-  min-height: 440px;
+  min-height: 460px;
 }
 
 .chamber-canvas {
