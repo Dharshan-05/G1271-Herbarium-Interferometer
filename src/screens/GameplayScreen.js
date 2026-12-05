@@ -141,9 +141,10 @@ export class GameplayScreen {
 
             <div class="panel-metallic arena-bottom-bar">
               <div style="display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;font-size:0.76rem;color:var(--text-secondary);">
-                <span><span style="color:#38BDF8;">●</span> Emitter Wave</span>
-                <span><span style="color:#A855F7;">●</span> Disturbance</span>
-                <span><span style="color:#2EFF96;">■</span> Stabilization Zone</span>
+                <span><span style="color:#FF4D6D;">●</span> Disturbance</span>
+                <span><span style="color:#38BDF8;">●</span> Emitter A</span>
+                <span><span style="color:#A855F7;">●</span> Emitter B</span>
+                <span><span style="color:#2EFF96;">■</span> Target Zone</span>
               </div>
               <span id="hud-lock-status" class="badge badge-amber" aria-live="polite">Calibrating</span>
             </div>
