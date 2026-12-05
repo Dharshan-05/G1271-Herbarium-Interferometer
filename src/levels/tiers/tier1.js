@@ -14,7 +14,7 @@ export const TIER_1_LEVELS = [
     parTime: 18,
     parMoves: 3,
     emitters: [
-      { id: 'd1', label: 'Disturbance α', isDisturbance: true, x: 20, y: 50, waveColor: 'violet', amplitude: 1.0, phaseDeg: 0, k: 0.22, omega: 3.2 },
+      { id: 'd1', label: 'Disturbance α', isDisturbance: true, x: 20, y: 50, waveColor: 'red', amplitude: 1.0, phaseDeg: 0, k: 0.22, omega: 3.2 },
       { id: 'e1', label: 'Emitter A', isDisturbance: false, x: 80, y: 50, waveColor: 'blue', amplitude: 1.0, phaseDeg: 40, k: 0.22, omega: 3.2, lockAmplitude: true, lockReason: 'Amplitude is pre-calibrated to 100% for Chamber 01 phase training.' }
     ],
     specimens: [
@@ -27,21 +27,22 @@ export const TIER_1_LEVELS = [
     id: 2,
     name: 'Twin Wave Introduction',
     difficulty: DIFFICULTY.FUNDAMENTAL,
-    summary: 'Combine Emitter A and Emitter B diagonally to reach 110% opposing amplitude at 220° phase.',
-    tutorialHint: 'Tip: Each emitter pod caps at 100%. Tune both Emitter A and Emitter B to 220° phase and split the 110% amplitude (e.g. 55% + 55%).',
+    summary: 'Tune Emitter A (110%, 220°) and Emitter B (110%, 0°) to cancel the red Disturbance α.',
+    tutorialHint: 'Tip: Combining Emitter A (220°, 110%) and Emitter B (0°, 110%) creates a net wave opposing Disturbance α (110°, 75%) at the center Fern Spore.',
     parTime: 26,
     parMoves: 6,
     emitters: [
-      { id: 'd1', label: 'Disturbance α', isDisturbance: true, x: 22, y: 30, waveColor: 'violet', amplitude: 1.1, phaseDeg: 40, k: 0.22, omega: 3.2 },
-      { id: 'e1', label: 'Emitter A', isDisturbance: false, x: 78, y: 70, waveColor: 'blue', amplitude: 0.4, phaseDeg: 80, k: 0.22, omega: 3.2, maxAmplitude: 1.0, lockAmplitude: false },
-      { id: 'e2', label: 'Emitter B', isDisturbance: false, x: 22, y: 70, waveColor: 'cyan', amplitude: 0.4, phaseDeg: 355, k: 0.22, omega: 3.2, maxAmplitude: 1.0, lockAmplitude: false }
+      // Vector sum at target (50,50): 1.1*e^(i*220°) + 1.1*e^(i*0°) = 0.752*e^(i*290°), cancelled by Disturbance 0.75*e^(i*110°)
+      { id: 'd1', label: 'Disturbance α', isDisturbance: true, x: 22, y: 30, waveColor: 'red', amplitude: 0.75, phaseDeg: 110, k: 0.22, omega: 3.2 },
+      { id: 'e1', label: 'Emitter A', isDisturbance: false, x: 78, y: 70, waveColor: 'blue', amplitude: 0.4, phaseDeg: 80, k: 0.22, omega: 3.2, maxAmplitude: 1.5, lockAmplitude: false },
+      { id: 'e2', label: 'Emitter B', isDisturbance: false, x: 22, y: 70, waveColor: 'violet', amplitude: 0.4, phaseDeg: 355, k: 0.22, omega: 3.2, maxAmplitude: 1.5, lockAmplitude: false }
     ],
     specimens: [
       { id: 's1', name: 'Fern Spore', species: 'fern', startX: 48, startY: 52, targetX: 50, targetY: 50, targetRadius: 6.5, calmThreshold: 0.26, holdRequired: 1.65 }
     ],
     solution: [
-      { amplitude: 0.55, phase: 220 },
-      { amplitude: 0.55, phase: 220 }
+      { amplitude: 1.1, phase: 220 },
+      { amplitude: 1.1, phase: 0 }
     ]
   }),
 
