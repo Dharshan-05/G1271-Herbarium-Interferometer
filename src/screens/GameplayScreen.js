@@ -275,6 +275,7 @@ export class GameplayScreen {
           levelId,
           reason,
           disturbancePercent,
+          regionRms: primarySpec?.regionRms ?? null,
           species: primarySpec?.species || 'fern',
           onRetry: () => this.restartChamber()
         });

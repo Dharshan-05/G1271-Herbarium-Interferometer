@@ -13,7 +13,7 @@ export class GameOverOverlay {
     this.rafId = null;
   }
 
-  mount(root, { levelId = 1, reason = 'Stabilization failed! Keep adjusting the waves.', disturbancePercent = 0, species = 'fern', onRetry } = {}) {
+  mount(root, { levelId = 1, reason = 'Stabilization failed! Keep adjusting the waves.', disturbancePercent = 0, regionRms = null, species = 'fern', onRetry } = {}) {
     root.innerHTML = `
       <div class="panel-glass modal-card modal-card-wide bracketed" role="document">
         <div class="control-header">
@@ -31,8 +31,9 @@ export class GameOverOverlay {
 
           <div style="display:flex;flex-direction:column;gap:0.75rem;">
             <p class="muted-copy" style="color:#ffd3da;">${reason}</p>
+            ${regionRms !== null ? `<div class="badge badge-amber font-mono" style="align-self:flex-start;">Measured Target RMS: ${regionRms.toFixed(2)}</div>` : ''}
             <p class="muted-copy" style="font-size:0.84rem;">
-              Tip: Match wave amplitude to distance-attenuated disturbance and align phase to 180° opposition at the target zone.
+              Tip: Match wave amplitude to distance-attenuated disturbance and align phase to cancel waves at the target zone.
             </p>
           </div>
         </div>
@@ -41,6 +42,7 @@ export class GameOverOverlay {
         <div class="modal-actions">
           <button id="btn-over-menu" class="btn" type="button">MAIN MENU</button>
           <button id="btn-over-levels" class="btn" type="button">LEVEL SELECT</button>
+          <button id="btn-over-reset" class="btn" type="button">RESET</button>
           <button id="btn-over-retry" class="btn btn-primary" type="button">RETRY</button>
         </div>
       </div>
@@ -70,11 +72,13 @@ export class GameOverOverlay {
       this.sceneManager.navigate(SCREENS.LEVEL_SELECT);
     });
 
-    root.querySelector('#btn-over-retry')?.addEventListener('click', () => {
+    const retryHandler = () => {
       this.eventBus.emit('ui:click');
       this.sceneManager.closeOverlay();
       if (onRetry) onRetry();
-    });
+    };
+    root.querySelector('#btn-over-reset')?.addEventListener('click', retryHandler);
+    root.querySelector('#btn-over-retry')?.addEventListener('click', retryHandler);
   }
 
   unmount() {

@@ -22,7 +22,16 @@ export class ChamberIntroScreen {
     const primarySpec = (cfg.specimens || cfg.payloads || [])[0] || {};
     const speciesKey = primarySpec.species || 'orchid';
     const speciesInfo = SPECIMEN_SPECIES[speciesKey] || SPECIMEN_SPECIES.orchid;
-    const calmPct = Math.round((primarySpec.calmThreshold ?? 0.24) * 100);
+    const playerEmitters = (cfg.emitters || []).filter((e) => !e.isDisturbance);
+    const disturbanceCount = (cfg.emitters || []).length - playerEmitters.length;
+    const controlCaps = [
+      playerEmitters.some((e) => !e.lockPhase) ? 'Phase' : null,
+      playerEmitters.some((e) => !e.lockAmplitude) ? 'Amplitude' : null,
+      playerEmitters.some((e) => !e.lockFrequency) ? 'Frequency' : null,
+      playerEmitters.some((e) => !e.lockPosition) ? '2D Position' : null
+    ]
+      .filter(Boolean)
+      .join(' · ') || 'Calibrated';
 
     root.innerHTML = `
       <div class="screen-container">
@@ -55,6 +64,14 @@ export class ChamberIntroScreen {
               <div class="summary-stat">
                 <span class="telemetry-label">Stability Threshold</span>
                 <span class="telemetry-value" style="color:var(--accent-neon);">RMS ≤ ${(primarySpec.calmThreshold ?? 0.24).toFixed(2)}</span>
+              </div>
+              <div class="summary-stat">
+                <span class="telemetry-label">Emitter Array</span>
+                <span class="telemetry-value" style="font-size:0.9rem;">${playerEmitters.length} Emitters · ${disturbanceCount} Disturbance</span>
+              </div>
+              <div class="summary-stat">
+                <span class="telemetry-label">Available Controls</span>
+                <span class="telemetry-value" style="font-size:0.86rem;color:var(--accent-cyan);">${controlCaps}</span>
               </div>
               <div class="summary-stat">
                 <span class="telemetry-label">Time Limit</span>
