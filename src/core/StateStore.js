@@ -20,6 +20,9 @@ export class StateStore {
       settings: { ...DEFAULT_SETTINGS },
       progress: {
         unlockedLevel: 1,
+        currentLevelId: 1,
+        lastScreen: SCREENS.MAIN_MENU,
+        campaignCompleted: false,
         completedLevels: {}, // { [levelId]: { stars, bestScore, bestTime, accuracy } }
         achievements: {}, // { [achievementId]: unlockedTimestamp }
         stats: {
@@ -68,8 +71,12 @@ export class StateStore {
   setProgress(progress) {
     this.state = {
       ...this.state,
+      currentLevelId: progress.currentLevelId ?? this.state.currentLevelId ?? 1,
       progress: {
         unlockedLevel: progress.unlockedLevel ?? 1,
+        currentLevelId: progress.currentLevelId ?? 1,
+        lastScreen: progress.lastScreen ?? SCREENS.MAIN_MENU,
+        campaignCompleted: Boolean(progress.campaignCompleted),
         completedLevels: { ...(progress.completedLevels || {}) },
         achievements: { ...(progress.achievements || {}) },
         stats: {

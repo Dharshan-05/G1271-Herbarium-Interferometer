@@ -1,9 +1,8 @@
 import { SCREENS } from '../config/constants.js';
-import { renderEmblem } from '../ui/Icons.js';
+import { getLevelConfig } from '../levels/levels.js';
 
 /**
- * Pause overlay modal matching the reference sheet:
- * Transparent dark-emerald panel with botanical crest and stacked Resume/Restart/Settings/Level Select/Main Menu.
+ * Pause Overlay Modal.
  */
 export class PauseOverlay {
   constructor({ sceneManager, eventBus }) {
@@ -11,25 +10,22 @@ export class PauseOverlay {
     this.eventBus = eventBus;
   }
 
-  mount(root, { onResume, onRestart } = {}) {
+  mount(root, params = {}) {
+    const levelId = params.levelId || 1;
+    const cfg = getLevelConfig(levelId);
+
     root.innerHTML = `
-      <div class="panel-glass modal-card bracketed" role="document">
-        <div class="control-header">
-          <div style="display:flex;align-items:center;gap:0.6rem;">
-            ${renderEmblem(30)}
-            <span class="badge badge-cyan">Simulation Paused</span>
-          </div>
-          <span class="font-mono muted-copy" style="font-size:0.78rem;">ESC to resume</span>
-        </div>
-        <h2 class="screen-heading" style="text-align:center;">GAME PAUSED</h2>
-        <p class="muted-copy" style="text-align:center;">Wave propagation and specimen telemetry are suspended.</p>
-        <div class="hairline-divider"></div>
-        <div style="display:flex;flex-direction:column;gap:0.6rem;">
-          <button id="btn-pause-resume" class="btn btn-primary" type="button">RESUME</button>
-          <button id="btn-pause-restart" class="btn" type="button">RESTART</button>
-          <button id="btn-pause-settings" class="btn" type="button">SETTINGS</button>
-          <button id="btn-pause-levels" class="btn" type="button">LEVEL SELECT</button>
-          <button id="btn-pause-menu" class="btn btn-danger" type="button">MAIN MENU</button>
+      <div class="modal-card" style="display:flex;flex-direction:column;gap:14px;text-align:center;">
+        <span class="label-meta text-cyan">CHAMBER ${String(levelId).padStart(2, '0')} · SUSPENDED</span>
+        <h2 class="font-display" style="font-size:1.4rem;">SIMULATION PAUSED</h2>
+        <p class="text-secondary" style="font-size:0.86rem;">${cfg.name}</p>
+
+        <div style="display:flex;flex-direction:column;gap:9px;margin-top:6px;">
+          <button type="button" class="btn btn-emerald" id="btn-pause-resume">RESUME</button>
+          <button type="button" class="btn btn-metal" id="btn-pause-restart">RESTART CHAMBER</button>
+          <button type="button" class="btn btn-metal" id="btn-pause-settings">SETTINGS</button>
+          <button type="button" class="btn btn-metal" id="btn-pause-levels">CHAMBER SELECT</button>
+          <button type="button" class="btn btn-ghost" id="btn-pause-menu">MAIN MENU</button>
         </div>
       </div>
     `;
@@ -37,30 +33,27 @@ export class PauseOverlay {
     root.querySelector('#btn-pause-resume')?.addEventListener('click', () => {
       this.eventBus.emit('ui:click');
       this.sceneManager.closeOverlay();
-      if (onResume) onResume();
+      params.onResume?.();
     });
-
     root.querySelector('#btn-pause-restart')?.addEventListener('click', () => {
       this.eventBus.emit('ui:click');
       this.sceneManager.closeOverlay();
-      if (onRestart) onRestart();
+      params.onRestart?.();
     });
-
-    root.querySelector('#btn-pause-levels')?.addEventListener('click', () => {
-      this.eventBus.emit('ui:click');
-      this.sceneManager.navigate(SCREENS.LEVEL_SELECT);
-    });
-
     root.querySelector('#btn-pause-settings')?.addEventListener('click', () => {
       this.eventBus.emit('ui:click');
-      this.sceneManager.navigate(SCREENS.SETTINGS, { returnToGameplay: true });
+      this.sceneManager.closeOverlay();
+      this.sceneManager.navigate(SCREENS.SETTINGS, { returnTo: SCREENS.GAMEPLAY, levelId });
     });
-
+    root.querySelector('#btn-pause-levels')?.addEventListener('click', () => {
+      this.eventBus.emit('ui:click');
+      this.sceneManager.closeOverlay();
+      this.sceneManager.navigate(SCREENS.LEVEL_SELECT);
+    });
     root.querySelector('#btn-pause-menu')?.addEventListener('click', () => {
       this.eventBus.emit('ui:click');
+      this.sceneManager.closeOverlay();
       this.sceneManager.navigate(SCREENS.MAIN_MENU);
     });
   }
-
-  unmount() {}
 }

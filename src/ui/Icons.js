@@ -1,83 +1,74 @@
 /**
- * Bespoke SVG icon catalog and Herbarium Interferometer brand emblem.
+ * Crisp inline SVG icon primitives for G1271 Herbarium Interferometer.
  */
 
-export function renderEmblem(size = 56) {
+export function renderEmblem(size = 34) {
   return `
-    <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <circle cx="32" cy="32" r="29" stroke="#2EFF96" stroke-opacity="0.45" stroke-width="1.5" />
-      <circle cx="32" cy="32" r="22" stroke="#29F2FF" stroke-opacity="0.32" stroke-dasharray="4 3" stroke-width="1.2" />
-      <path d="M12 32 C19 18, 26 46, 32 32 C38 18, 45 46, 52 32" stroke="#29F2FF" stroke-width="2" stroke-linecap="round" />
-      <path d="M12 32 C19 46, 26 18, 32 32 C38 46, 45 18, 52 32" stroke="#2EFF96" stroke-width="2" stroke-linecap="round" />
-      <path d="M32 14 C36 22, 36 28, 32 32 C28 28, 28 22, 32 14 Z" fill="#2EFF96" fill-opacity="0.32" stroke="#2EFF96" stroke-width="1.3" />
-      <circle cx="32" cy="32" r="4.2" fill="#F5C451" />
+    <svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="emblemGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#2eff96" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#061426" stop-opacity="0.95"/>
+        </radialGradient>
+      </defs>
+      <circle cx="20" cy="20" r="18" fill="url(#emblemGlow)" stroke="#2eff96" stroke-width="1.8"/>
+      <circle cx="20" cy="20" r="14" stroke="#29f2ff" stroke-opacity="0.38" stroke-width="1" stroke-dasharray="3 3"/>
+      <path d="M20 9C14 14 12 20 14 27C18 28 24 25 27 19C29 14 26 10 20 9Z" fill="#2eff96" fill-opacity="0.28" stroke="#2eff96" stroke-width="1.6"/>
+      <path d="M20 11V29M20 17L24 14M20 21L16 18M20 24L24 21" stroke="#a7f3d0" stroke-width="1.3" stroke-linecap="round"/>
     </svg>
   `;
 }
 
-export function iconStar(lit = false, size = 16) {
-  return `
-    <svg class="star-icon ${lit ? 'is-lit' : ''}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${lit ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-    </svg>
-  `;
-}
-
-export function iconLock(size = 16) {
-  return `
-    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-      <rect x="4" y="11" width="16" height="10" rx="2" />
-      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-    </svg>
-  `;
-}
-
-export function iconPause(size = 18) {
-  return `
-    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-      <rect x="6" y="4" width="4" height="16" rx="1" />
-      <rect x="14" y="4" width="4" height="16" rx="1" />
-    </svg>
-  `;
-}
-
-export function iconReset(size = 18) {
-  return `
-    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-      <path d="M3 3v5h5" />
-    </svg>
-  `;
-}
-
-export function iconSound(muted = false, size = 18) {
-  if (muted) {
-    return `
-      <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M11 5L6 9H2v6h4l5 4V5z" />
-        <line x1="22" y1="9" x2="16" y2="15" />
-        <line x1="16" y1="9" x2="22" y2="15" />
-      </svg>
-    `;
+export function iconStar(filled = true, size = 16) {
+  if (filled) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="#fbbf24" stroke="#fde68a" stroke-width="1.2" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.5.94-4.7 4.58 1.11 6.47L12 17.3l-5.81 3.07 1.11-6.47-4.7-4.58 6.5-.94L12 2.5z"/></svg>`;
   }
-  return `
-    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-      <path d="M11 5L6 9H2v6h4l5 4V5z" />
-      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-    </svg>
-  `;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="rgba(15,28,48,0.6)" stroke="#476685" stroke-width="1.6" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.5.94-4.7 4.58 1.11 6.47L12 17.3l-5.81 3.07 1.11-6.47-4.7-4.58 6.5-.94L12 2.5z"/></svg>`;
 }
 
-export function iconTrophy(size = 20) {
-  return `
-    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-      <path d="M4 22h16" />
-      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20 7 22" />
-      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20 17 22" />
-      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
-    </svg>
-  `;
+export function iconClock(size = 16) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+}
+
+export function iconMoves(size = 16) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#2eff96" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>`;
+}
+
+export function iconPause(size = 16) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>`;
+}
+
+export function iconSound(muted = false, size = 16) {
+  if (muted) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>`;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>`;
+}
+
+export function iconSettings(size = 16) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>`;
+}
+
+export function iconReset(size = 15) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 103-6.7L3 8"/><path d="M3 3v5h5"/></svg>`;
+}
+
+export function iconUndo(size = 15) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>`;
+}
+
+export function iconPlay(size = 15) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8V4z"/></svg>`;
+}
+
+export function iconLeaf(size = 15) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#2eff96" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 019.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`;
+}
+
+export function iconEmitter(color = '#29f2ff', size = 15) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="${color}"/><path d="M7.8 7.8a6 6 0 000 8.4M16.2 7.8a6 6 0 010 8.4M4.9 4.9a10 10 0 000 14.2M19.1 4.9a10 10 0 010 14.2"/></svg>`;
+}
+
+export function iconTarget(size = 15) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#2eff96" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>`;
 }

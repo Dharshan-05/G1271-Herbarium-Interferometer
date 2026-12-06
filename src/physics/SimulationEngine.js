@@ -139,6 +139,12 @@ export class SimulationEngine {
 
     const worstRms = Math.max(...this.specimens.map((s) => s.regionRms));
     const targetThresh = Math.min(...this.specimens.map((s) => s.calmThreshold));
+    if (worstRms <= targetThresh) {
+      return {
+        ok: false,
+        reason: 'Field is calm — waiting for specimen to finish centering inside the Target Zone.'
+      };
+    }
     return {
       ok: false,
       reason: `Disturbance too high (RMS ${worstRms.toFixed(2)} > ${targetThresh.toFixed(2)} threshold). Continue tuning phase and amplitude.`

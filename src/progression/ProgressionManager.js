@@ -1,4 +1,4 @@
-import { GAME_META } from '../config/constants.js';
+import { GAME_META, SCREENS } from '../config/constants.js';
 
 /**
  * Manages chamber progression, unlocking subsequent chambers,
@@ -16,17 +16,44 @@ export class ProgressionManager {
     this.saveSystem = saveSystem;
 
     this.unsubs = [
-      eventBus.on('sim:started', () => this.recordAttempt()),
+      eventBus.on('sim:started', ({ levelId } = {}) => this.recordAttempt(levelId)),
       eventBus.on('sim:won', (result) => this.recordWin(result)),
+      eventBus.on('scene:navigated', ({ screenId, params } = {}) => this.recordNavigation(screenId, params)),
       eventBus.on('settings:changed', () => this.persist()),
       eventBus.on('progress:reset', () => this.handleReset())
     ];
   }
 
-  recordAttempt() {
-    const { progress } = this.store.get();
+  recordNavigation(screenId, params = {}) {
+    const restorableScreens = new Set([
+      SCREENS.MAIN_MENU,
+      SCREENS.LEVEL_SELECT,
+      SCREENS.CHAMBER_INTRO,
+      SCREENS.GAMEPLAY,
+      SCREENS.CAMPAIGN_COMPLETE
+    ]);
+    if (!restorableScreens.has(screenId)) return;
+
+    const { progress, currentLevelId } = this.store.get();
+    const resolvedLevel = params.levelId || currentLevelId || progress.currentLevelId || 1;
+    const clampedLevel = Math.max(1, Math.min(progress.unlockedLevel || 1, resolvedLevel));
+
     const nextProgress = {
       ...progress,
+      currentLevelId: clampedLevel,
+      lastScreen: screenId
+    };
+    this.store.setProgress(nextProgress);
+    this.persist();
+  }
+
+  recordAttempt(levelId = null) {
+    const { progress, currentLevelId } = this.store.get();
+    const activeLevel = Math.max(1, Math.min(progress.unlockedLevel || 1, levelId || currentLevelId || progress.currentLevelId || 1));
+    const nextProgress = {
+      ...progress,
+      currentLevelId: activeLevel,
+      lastScreen: SCREENS.GAMEPLAY,
       stats: {
         ...progress.stats,
         totalAttempts: (progress.stats.totalAttempts || 0) + 1
@@ -56,6 +83,8 @@ export class ProgressionManager {
     const nextProgress = {
       ...progress,
       unlockedLevel: nextUnlocked,
+      currentLevelId: Math.max(progress.currentLevelId || 1, levelId),
+      campaignCompleted: Boolean(progress.campaignCompleted || levelId >= GAME_META.totalLevels),
       completedLevels: {
         ...progress.completedLevels,
         [levelId]: updatedRecord

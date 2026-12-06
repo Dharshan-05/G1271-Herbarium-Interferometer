@@ -2,6 +2,7 @@ import {
   DEFAULT_SETTINGS,
   GAME_META,
   GRAPHICS_QUALITY,
+  SCREENS,
   STORAGE_CONFIG
 } from '../config/constants.js';
 
@@ -27,6 +28,9 @@ export class SaveSystem {
       settings: { ...DEFAULT_SETTINGS },
       progress: {
         unlockedLevel: 1,
+        currentLevelId: 1,
+        lastScreen: SCREENS.MAIN_MENU,
+        campaignCompleted: false,
         completedLevels: {},
         achievements: {},
         stats: {
@@ -65,17 +69,15 @@ export class SaveSystem {
     };
 
     const p = raw.progress && typeof raw.progress === 'object' ? raw.progress : {};
-    const unlockedLevel =
-      typeof p.unlockedLevel === 'number' && Number.isInteger(p.unlockedLevel)
-        ? Math.max(1, Math.min(GAME_META.totalLevels, p.unlockedLevel))
-        : 1;
 
     const completedLevels = {};
+    let maxCompletedId = 0;
     if (p.completedLevels && typeof p.completedLevels === 'object') {
       for (const [idStr, rec] of Object.entries(p.completedLevels)) {
         const id = Number(idStr);
         if (!Number.isInteger(id) || id < 1 || id > GAME_META.totalLevels) continue;
         if (!rec || typeof rec !== 'object') continue;
+        if (id > maxCompletedId) maxCompletedId = id;
         completedLevels[id] = {
           stars: typeof rec.stars === 'number' ? Math.max(1, Math.min(3, Math.round(rec.stars))) : 1,
           bestScore: typeof rec.bestScore === 'number' && Number.isFinite(rec.bestScore) ? Math.max(0, Math.round(rec.bestScore)) : 0,
@@ -84,6 +86,21 @@ export class SaveSystem {
         };
       }
     }
+
+    const rawUnlocked =
+      typeof p.unlockedLevel === 'number' && Number.isInteger(p.unlockedLevel)
+        ? Math.max(1, Math.min(GAME_META.totalLevels, p.unlockedLevel))
+        : 1;
+    const unlockedLevel = Math.min(GAME_META.totalLevels, Math.max(rawUnlocked, maxCompletedId > 0 ? Math.min(GAME_META.totalLevels, maxCompletedId + 1) : 1));
+
+    const currentLevelId =
+      typeof p.currentLevelId === 'number' && Number.isInteger(p.currentLevelId)
+        ? Math.max(1, Math.min(unlockedLevel, p.currentLevelId))
+        : 1;
+
+    const validScreens = Object.values(SCREENS);
+    const lastScreen = validScreens.includes(p.lastScreen) ? p.lastScreen : SCREENS.MAIN_MENU;
+    const campaignCompleted = Boolean(p.campaignCompleted || completedLevels[GAME_META.totalLevels]);
 
     const achievements = {};
     if (p.achievements && typeof p.achievements === 'object') {
@@ -102,6 +119,9 @@ export class SaveSystem {
       settings,
       progress: {
         unlockedLevel,
+        currentLevelId,
+        lastScreen,
+        campaignCompleted,
         completedLevels,
         achievements,
         stats: {

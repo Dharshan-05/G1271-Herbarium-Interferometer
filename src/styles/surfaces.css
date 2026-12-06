@@ -1,16 +1,13 @@
-/* AAA Futuristic Botanical Research Facility Surfaces */
 .lab-shell {
   position: relative;
-  min-height: 100dvh;
-  width: 100%;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
   background:
-    radial-gradient(circle at 20% 18%, rgba(0, 201, 120, 0.16) 0%, transparent 48%),
-    radial-gradient(circle at 82% 76%, rgba(0, 169, 214, 0.14) 0%, transparent 46%),
-    radial-gradient(circle at 52% 50%, rgba(108, 40, 217, 0.08) 0%, transparent 55%),
-    linear-gradient(165deg, var(--bg-obsidian) 0%, var(--bg-emerald-deep) 52%, #020807 100%);
-  overflow-x: hidden;
-  display: flex;
-  flex-direction: column;
+    radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.14), transparent 44%),
+    radial-gradient(circle at 82% 76%, rgba(168, 85, 247, 0.14), transparent 46%),
+    radial-gradient(circle at 50% 48%, rgba(41, 242, 255, 0.08), transparent 55%),
+    linear-gradient(160deg, #040914 0%, #071224 52%, #030711 100%);
 }
 
 .lab-backdrop-canvas {
@@ -27,132 +24,290 @@
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  background:
-    radial-gradient(circle at center, transparent 46%, rgba(2, 11, 10, 0.78) 100%),
-    repeating-linear-gradient(
-      0deg,
-      rgba(0, 255, 133, 0.014) 0px,
-      rgba(0, 255, 133, 0.014) 1px,
-      transparent 1px,
-      transparent 4px
-    );
+  background: radial-gradient(
+    ellipse at center,
+    transparent 52%,
+    rgba(2, 6, 14, 0.55) 82%,
+    rgba(1, 4, 10, 0.88) 100%
+  );
 }
 
 .screen-root {
   position: relative;
   z-index: 2;
-  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.overlay-root {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 6, 15, 0.78);
+  backdrop-filter: blur(12px);
+}
+
+.overlay-root[aria-hidden='false'] {
+  display: flex;
+}
+
+.toast-root {
+  position: fixed;
+  top: 68px;
+  right: 16px;
+  z-index: 60;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  min-height: 100dvh;
+  gap: 8px;
+  pointer-events: none;
+  max-width: min(92vw, 360px);
 }
 
-/* Holographic Sci-Fi Glass Panels with Metallic Corner Brackets */
-.panel-glass {
-  background: var(--surface-panel);
-  border: 1px solid var(--border-metallic);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-chamber);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+.toast-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(8, 20, 38, 0.94);
+  border: 1px solid var(--border-cyan);
+  box-shadow: var(--glow-cyan), 0 10px 28px rgba(0, 0, 0, 0.55);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-align: left;
+  backdrop-filter: blur(10px);
+  animation: toastIn 0.22s ease-out;
+}
+
+.toast-item--warn {
+  border-color: rgba(255, 59, 92, 0.65);
+  box-shadow: var(--glow-red), 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+.toast-item--success {
+  border-color: var(--border-emerald);
+  box-shadow: var(--glow-emerald), 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Futuristic Chamfered Holographic Panels */
+.holo-panel {
   position: relative;
+  background: linear-gradient(180deg, rgba(14, 28, 50, 0.88) 0%, rgba(6, 14, 28, 0.92) 100%);
+  border: 1px solid var(--border-cyan);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(165, 243, 252, 0.22),
+    inset 0 0 22px rgba(41, 242, 255, 0.06),
+    0 12px 32px rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(12px);
 }
 
-.panel-glass::before {
+.holo-panel::before {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
+  inset: -1px;
+  border-radius: 12px;
   padding: 1px;
-  background: linear-gradient(
-    135deg,
-    rgba(0, 255, 133, 0.34),
-    rgba(0, 229, 255, 0.16) 48%,
-    rgba(155, 67, 255, 0.14) 100%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
+  background: linear-gradient(135deg, rgba(41, 242, 255, 0.55), transparent 35%, transparent 65%, rgba(46, 255, 150, 0.4));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
 }
 
-.panel-metallic {
-  background: var(--surface-metallic);
-  border: 1px solid var(--border-alloy);
-  border-radius: var(--radius-md);
+.holo-panel--violet {
+  border-color: var(--border-violet);
   box-shadow:
-    inset 0 1px 0 rgba(0, 229, 255, 0.14),
-    0 14px 36px rgba(0, 0, 0, 0.62);
-  position: relative;
+    inset 0 1px 0 rgba(216, 180, 254, 0.22),
+    inset 0 0 22px rgba(168, 85, 247, 0.08),
+    0 12px 32px rgba(0, 0, 0, 0.52);
 }
 
-/* Ornate Metallic Arena Frame matching Reference Sheet */
-.chamber-frame {
-  background: linear-gradient(180deg, rgba(2, 11, 10, 0.96) 0%, rgba(6, 23, 19, 0.94) 100%);
-  border: 2px solid rgba(0, 229, 255, 0.34);
-  border-radius: var(--radius-lg);
+.holo-panel--violet::before {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.6), transparent 40%, transparent 60%, rgba(41, 242, 255, 0.35));
+}
+
+.holo-panel--emerald {
+  border-color: var(--border-emerald);
   box-shadow:
-    inset 0 0 46px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 rgba(0, 255, 133, 0.24),
-    0 0 28px rgba(0, 229, 255, 0.12),
-    0 24px 60px rgba(0, 0, 0, 0.76);
+    inset 0 1px 0 rgba(167, 243, 208, 0.22),
+    inset 0 0 22px rgba(46, 255, 150, 0.08),
+    0 12px 32px rgba(0, 0, 0, 0.52);
+}
+
+.holo-panel--emerald::before {
+  background: linear-gradient(135deg, rgba(46, 255, 150, 0.6), transparent 40%, transparent 60%, rgba(41, 242, 255, 0.35));
+}
+
+.holo-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(41, 242, 255, 0.16);
+  background: linear-gradient(90deg, rgba(41, 242, 255, 0.12), rgba(41, 242, 255, 0.02));
+  border-radius: 11px 11px 0 0;
+}
+
+.holo-panel--violet .holo-panel-header {
+  border-bottom-color: rgba(168, 85, 247, 0.22);
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.16), rgba(168, 85, 247, 0.02));
+}
+
+.holo-panel--emerald .holo-panel-header {
+  border-bottom-color: rgba(46, 255, 150, 0.22);
+  background: linear-gradient(90deg, rgba(46, 255, 150, 0.16), rgba(46, 255, 150, 0.02));
+}
+
+.holo-panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+/* Heavy-duty Metallic Laboratory Arena Frame */
+.arena-metal-frame {
   position: relative;
-  overflow: hidden;
-}
-
-.bracketed {
-  position: relative;
-}
-
-.bracketed::after {
-  content: '';
-  position: absolute;
-  inset: 6px;
-  border-radius: calc(var(--radius-md) - 4px);
-  border: 1px solid rgba(0, 229, 255, 0.1);
-  pointer-events: none;
-}
-
-.hairline-divider {
-  height: 1px;
   width: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(0, 255, 133, 0.35) 22%,
-    rgba(0, 229, 255, 0.32) 78%,
-    transparent 100%
-  );
+  height: 100%;
+  padding: 10px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, #25364f 0%, #101b2c 28%, #0a1220 70%, #1c2c42 100%);
+  border: 2px solid rgba(116, 174, 219, 0.42);
+  box-shadow:
+    inset 0 2px 3px rgba(224, 242, 254, 0.22),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.75),
+    0 0 36px rgba(41, 242, 255, 0.18),
+    0 18px 48px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
 }
 
-/* Screen Transition Layer */
-.transition-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
+.arena-inner-bezel {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1.5px solid rgba(41, 242, 255, 0.5);
+  box-shadow:
+    inset 0 0 28px rgba(41, 242, 255, 0.16),
+    0 0 14px rgba(41, 242, 255, 0.2);
+  background: #030916;
+}
+
+.arena-corner-bracket {
+  position: absolute;
+  width: 24px;
+  height: 24px;
   pointer-events: none;
-  background: radial-gradient(circle at center, rgba(0, 255, 133, 0.12), rgba(2, 11, 10, 0.92));
-  opacity: 0;
-  transition: opacity 180ms ease;
+  z-index: 4;
 }
 
-.transition-layer.is-active {
-  opacity: 1;
+.arena-corner-bracket--tl {
+  top: 4px;
+  left: 4px;
+  border-top: 3px solid var(--accent-cyan);
+  border-left: 3px solid var(--accent-cyan);
+  border-top-left-radius: 12px;
+  filter: drop-shadow(0 0 6px var(--accent-cyan));
+}
+.arena-corner-bracket--tr {
+  top: 4px;
+  right: 4px;
+  border-top: 3px solid var(--accent-cyan);
+  border-right: 3px solid var(--accent-cyan);
+  border-top-right-radius: 12px;
+  filter: drop-shadow(0 0 6px var(--accent-cyan));
+}
+.arena-corner-bracket--bl {
+  bottom: 4px;
+  left: 4px;
+  border-bottom: 3px solid var(--accent-emerald);
+  border-left: 3px solid var(--accent-emerald);
+  border-bottom-left-radius: 12px;
+  filter: drop-shadow(0 0 6px var(--accent-emerald));
+}
+.arena-corner-bracket--br {
+  bottom: 4px;
+  right: 4px;
+  border-bottom: 3px solid var(--accent-emerald);
+  border-right: 3px solid var(--accent-emerald);
+  border-bottom-right-radius: 12px;
+  filter: drop-shadow(0 0 6px var(--accent-emerald));
 }
 
-body.gfx-low .panel-glass {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  background: rgba(5, 19, 16, 0.96);
+.hud-capsule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(16, 30, 52, 0.92), rgba(7, 15, 29, 0.94));
+  border: 1px solid rgba(41, 242, 255, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
 }
 
-body.reduced-motion *,
-body.reduced-motion *::before,
-body.reduced-motion *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
+.hud-capsule--bar {
+  border-radius: 14px;
+  padding: 6px 18px;
+}
+
+/* Modal Card */
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-card {
+  width: min(94vw, 520px);
+  padding: 24px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(13, 27, 48, 0.96), rgba(6, 13, 26, 0.98));
+  border: 1px solid var(--border-cyan);
+  box-shadow: var(--glow-cyan), 0 24px 64px rgba(0, 0, 0, 0.78);
+  animation: modalPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-card--emerald {
+  border-color: var(--border-emerald);
+  box-shadow: var(--glow-emerald), 0 24px 64px rgba(0, 0, 0, 0.78);
+}
+
+.modal-card--red {
+  border-color: rgba(255, 59, 92, 0.55);
+  box-shadow: var(--glow-red), 0 24px 64px rgba(0, 0, 0, 0.78);
 }

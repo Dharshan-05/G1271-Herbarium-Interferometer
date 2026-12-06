@@ -164,4 +164,16 @@ export class Specimen {
   getLockRatio() {
     return Math.min(1, this.holdProgress / this.holdRequired);
   }
+
+  /**
+   * Derive botanical specimen health state directly from real RMS & lock telemetry.
+   * @returns {'critical'|'unstable'|'recovering'|'stabilizing'|'stable'}
+   */
+  getHealthState() {
+    if (this.isLocked) return 'stable';
+    if (this.isCalm && this.inTargetZone) return 'stabilizing';
+    if (this.regionRms <= this.calmThreshold * 1.35) return 'recovering';
+    if (this.regionRms <= this.calmThreshold * 2.1) return 'unstable';
+    return 'critical';
+  }
 }

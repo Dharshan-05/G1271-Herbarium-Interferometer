@@ -1,69 +1,57 @@
 import { SCREENS } from '../config/constants.js';
 import { ACHIEVEMENT_CATALOG } from '../progression/achievementsCatalog.js';
-import { drawContainmentVessel } from '../render/BotanicalSpecimenRenderer.js';
-import { iconTrophy } from '../ui/Icons.js';
+import { iconStar, renderEmblem } from '../ui/Icons.js';
 
 /**
- * Achievements screen matching the reference sheet:
- * Scrollable achievement cards with unlocked badges on left,
- * and glass containment specimen + overall completion telemetry on right.
+ * Achievements Screen — Botanical Research & Calibration Milestones.
  */
 export class AchievementsScreen {
   constructor({ sceneManager, store, eventBus }) {
     this.sceneManager = sceneManager;
     this.store = store;
     this.eventBus = eventBus;
-    this.rafId = null;
   }
 
   mount(root) {
-    const unlocked = this.store.get().progress.achievements || {};
-    const unlockedCount = Object.keys(unlocked).length;
-    const totalCount = ACHIEVEMENT_CATALOG.length;
-    const pct = Math.round((unlockedCount / totalCount) * 100);
+    const achievements = this.store.get().progress.achievements || {};
+    const unlockedCount = Object.keys(achievements).length;
 
     root.innerHTML = `
-      <div class="screen-container">
-        <header class="screen-topbar">
-          <div class="screen-topbar-title">
-            <button id="btn-ach-back" class="btn btn-sm" type="button">← Back</button>
+      <div class="lab-page">
+        <header class="lab-topbar">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button type="button" class="btn btn-metal" id="btn-ach-back">← MENU</button>
+            ${renderEmblem(34)}
             <div>
-              <h1 class="screen-heading">ACHIEVEMENTS</h1>
-              <p class="muted-copy" style="font-size:0.84rem;">Botanical discoveries, precision cancellations, and chamber milestones.</p>
+              <span class="label-meta text-cyan">RESEARCH MILESTONES</span>
+              <h2 class="font-display" style="font-size:1.2rem;">ACHIEVEMENTS</h2>
             </div>
+          </div>
+          <div class="hud-capsule">
+            <span class="mono text-emerald" style="font-weight:700;">${unlockedCount} / ${ACHIEVEMENT_CATALOG.length} UNLOCKED</span>
           </div>
         </header>
 
-        <div class="achievements-split">
-          <div class="achievements-grid">
-            ${ACHIEVEMENT_CATALOG.map((item) => {
-              const timestamp = unlocked[item.id];
-              const isUnlocked = Boolean(timestamp);
+        <div class="lab-scroll-body">
+          <div class="cards-grid-2">
+            ${ACHIEVEMENT_CATALOG.map((ach) => {
+              const unlocked = Boolean(achievements[ach.id]);
               return `
-                <article class="panel-glass achievement-card ${isUnlocked ? '' : 'is-locked'}">
-                  <div style="color:${isUnlocked ? 'var(--accent-amber)' : 'var(--text-muted)'};padding-top:2px;">
-                    ${iconTrophy(22)}
+                <article class="holo-panel ${unlocked ? 'holo-panel--emerald' : ''}" style="padding:14px 16px;display:flex;align-items:center;gap:14px;opacity:${unlocked ? 1 : 0.6};">
+                  <div style="width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(4,14,28,0.85);border:1px solid ${unlocked ? 'var(--accent-emerald)' : 'rgba(148,182,218,0.25)'};flex-shrink:0;">
+                    ${iconStar(unlocked, 20)}
                   </div>
-                  <div style="display:flex;flex-direction:column;gap:0.25rem;flex:1;">
-                    <div class="control-header">
-                      <strong>${item.title}</strong>
-                      <span class="badge ${isUnlocked ? 'badge-neon' : ''}">${isUnlocked ? '✓ Unlocked' : 'Locked'}</span>
+                  <div style="min-width:0;">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <strong style="font-size:0.95rem;">${ach.title}</strong>
+                      <span class="label-meta" style="font-size:0.58rem;color:${unlocked ? 'var(--accent-emerald)' : 'var(--text-muted)'};">${unlocked ? 'UNLOCKED' : 'LOCKED'}</span>
                     </div>
-                    <p class="muted-copy" style="font-size:0.82rem;">${item.description}</p>
-                    ${item.reward ? `<span class="font-mono" style="font-size:0.72rem;color:var(--accent-cyan);">Reward: ${item.reward}</span>` : ''}
+                    <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:3px;">${ach.description}</p>
                   </div>
                 </article>
               `;
             }).join('')}
           </div>
-
-          <aside class="panel-metallic vessel-stage bracketed" style="min-height:360px;">
-            <canvas id="ach-vessel-canvas" width="240" height="240"></canvas>
-            <div style="text-align:center;">
-              <div class="telemetry-value" style="font-size:2rem;color:var(--accent-neon);">${pct}%</div>
-              <div class="telemetry-label">Overall Progress (${unlockedCount} / ${totalCount})</div>
-            </div>
-          </aside>
         </div>
       </div>
     `;
@@ -72,27 +60,5 @@ export class AchievementsScreen {
       this.eventBus.emit('ui:click');
       this.sceneManager.navigate(SCREENS.MAIN_MENU);
     });
-
-    const canvas = root.querySelector('#ach-vessel-canvas');
-    if (canvas) {
-      const ctx = canvas.getContext('2d');
-      const loop = (ms) => {
-        const reduced = this.store.get().settings.reducedMotion;
-        drawContainmentVessel(ctx, canvas.width, canvas.height, {
-          species: 'fern',
-          state: unlockedCount > 0 ? 'stabilized' : 'vibrant',
-          time: reduced ? 0 : ms * 0.001
-        });
-        this.rafId = window.requestAnimationFrame(loop);
-      };
-      this.rafId = window.requestAnimationFrame(loop);
-    }
-  }
-
-  unmount() {
-    if (this.rafId !== null) {
-      window.cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
   }
 }

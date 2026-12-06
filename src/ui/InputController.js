@@ -3,7 +3,8 @@ import { normalizeDegrees } from '../physics/SpatialWaveMath.js';
 
 /**
  * Handles keyboard shortcuts and direct 2D spatial canvas pointer/touch interactions
- * for selecting and dragging unlocked wave emitters across the arena.
+ * for panning the spatial view (WASD), selecting/dragging emitters, adjusting phase/amplitude,
+ * Undo (Z), Reset (R), Submit (Enter), Confirm/Select (Space), and Pause (Escape).
  */
 export class InputController {
   constructor(opts) {
@@ -19,6 +20,7 @@ export class InputController {
     opts.canvas.addEventListener('pointerdown', this.onPointerDown);
     window.addEventListener('pointermove', this.onPointerMove);
     window.addEventListener('pointerup', this.onPointerUp);
+    window.addEventListener('pointercancel', this.onPointerUp);
   }
 
   handleKeyDown(e) {
@@ -33,9 +35,40 @@ export class InputController {
 
     if (sim.status !== 'running') return;
 
-    if (e.key === 'r' || e.key === 'R') {
+    const key = e.key.toLowerCase();
+
+    if (key === 'r') {
       e.preventDefault();
       this.opts.onRestart();
+      return;
+    }
+
+    if (key === 'z') {
+      e.preventDefault();
+      this.opts.onUndo();
+      return;
+    }
+
+    // WASD: Move spatial arena view
+    const panStep = e.shiftKey ? 4 : 2;
+    if (key === 'w') {
+      e.preventDefault();
+      this.opts.onPanView(0, -panStep);
+      return;
+    }
+    if (key === 's') {
+      e.preventDefault();
+      this.opts.onPanView(0, panStep);
+      return;
+    }
+    if (key === 'a') {
+      e.preventDefault();
+      this.opts.onPanView(-panStep, 0);
+      return;
+    }
+    if (key === 'd') {
+      e.preventDefault();
+      this.opts.onPanView(panStep, 0);
       return;
     }
 
@@ -46,11 +79,32 @@ export class InputController {
       return;
     }
 
+    // Space: Confirm/select (cycles active emitter when not focused on a button)
+    if (e.key === ' ') {
+      if (document.activeElement?.tagName !== 'BUTTON') {
+        e.preventDefault();
+        if (playerEmitters.length > 1) {
+          const nextIdx = (this.opts.getSelectedIndex() + 1) % playerEmitters.length;
+          this.opts.onSelectEmitter(nextIdx);
+        } else {
+          this.opts.onSubmit();
+        }
+      }
+      return;
+    }
+
+    if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') {
+      e.preventDefault();
+      this.opts.onSubmit();
+      return;
+    }
+
     const idx = this.opts.getSelectedIndex();
     const emitter = playerEmitters[idx];
     if (!emitter) return;
 
-    const stepPhase = e.shiftKey ? 15 : PHYSICS_DEFAULTS.phaseStepDeg;
+    const fine = this.opts.getFineStep?.() || false;
+    const stepPhase = e.shiftKey ? 15 : fine ? 1 : PHYSICS_DEFAULTS.phaseStepDeg;
     const stepAmp = e.shiftKey ? 0.2 : PHYSICS_DEFAULTS.ampStep;
 
     if (e.key === 'ArrowLeft') {
@@ -73,13 +127,6 @@ export class InputController {
       sim.adjustEmitter(idx, 'amplitude', emitter.amplitude - stepAmp);
       sim.commitGesture();
       this.opts.onSyncControls();
-    } else if (e.key === ' ') {
-      if (document.activeElement?.tagName !== 'BUTTON') {
-        e.preventDefault();
-        sim.adjustEmitter(idx, 'phase', normalizeDegrees(emitter.phaseDeg + 180));
-        sim.commitGesture();
-        this.opts.onSyncControls();
-      }
     }
   }
 
@@ -117,5 +164,6 @@ export class InputController {
     this.opts.canvas.removeEventListener('pointerdown', this.onPointerDown);
     window.removeEventListener('pointermove', this.onPointerMove);
     window.removeEventListener('pointerup', this.onPointerUp);
+    window.removeEventListener('pointercancel', this.onPointerUp);
   }
 }

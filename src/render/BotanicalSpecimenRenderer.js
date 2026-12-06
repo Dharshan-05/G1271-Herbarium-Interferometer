@@ -191,19 +191,32 @@ export function drawContainmentVessel(ctx, w, h, opts = {}) {
  */
 export function drawArenaSpecimen(ctx, px, py, specimen, simTime) {
   const spec = SPECIMEN_SPECIES[specimen.species] || SPECIMEN_SPECIES.fern;
-  const lockRatio = specimen.getLockRatio();
-  const baseColor = specimen.isLocked
-    ? '#2EFF96'
-    : specimen.inTargetZone && specimen.isCalm
-    ? '#29F2FF'
-    : spec.petalColor;
+  const lockRatio = typeof specimen.getLockRatio === 'function' ? specimen.getLockRatio() : 0;
+  const healthState =
+    typeof specimen.getHealthState === 'function'
+      ? specimen.getHealthState()
+      : specimen.isLocked
+      ? 'stable'
+      : specimen.isCalm
+      ? 'stabilizing'
+      : 'unstable';
+
+  const stateColors = {
+    critical: { main: '#ff3b5c', accent: '#fbbf24', aura0: 'rgba(255, 59, 92, 0.44)', aura1: 'rgba(251, 191, 36, 0.16)' },
+    unstable: { main: '#fbbf24', accent: '#a855f7', aura0: 'rgba(251, 191, 36, 0.34)', aura1: 'rgba(168, 85, 247, 0.14)' },
+    recovering: { main: '#38bdf8', accent: '#2eff96', aura0: 'rgba(56, 189, 248, 0.36)', aura1: 'rgba(46, 255, 150, 0.16)' },
+    stabilizing: { main: '#29f2ff', accent: '#2eff96', aura0: 'rgba(46, 255, 150, 0.44)', aura1: 'rgba(41, 242, 255, 0.18)' },
+    stable: { main: '#2eff96', accent: '#a7f3d0', aura0: 'rgba(46, 255, 150, 0.56)', aura1: 'rgba(41, 242, 255, 0.24)' }
+  };
+  const palette = stateColors[healthState] || stateColors.unstable;
+  const baseColor = healthState === 'stable' || healthState === 'stabilizing' ? palette.main : spec.petalColor;
 
   ctx.save();
   // Deep bioluminescent radial aura
-  const auraR = 52 + Math.sin(simTime * 3.2) * 3;
+  const auraR = (healthState === 'stable' ? 58 : 52) + Math.sin(simTime * 3.2) * 3;
   const aura = ctx.createRadialGradient(px, py, 4, px, py, auraR);
-  aura.addColorStop(0, specimen.isCalm ? 'rgba(0, 255, 133, 0.42)' : 'rgba(255, 54, 93, 0.34)');
-  aura.addColorStop(0.5, specimen.isCalm ? 'rgba(0, 229, 255, 0.16)' : 'rgba(155, 67, 255, 0.14)');
+  aura.addColorStop(0, palette.aura0);
+  aura.addColorStop(0.5, palette.aura1);
   aura.addColorStop(1, 'transparent');
   ctx.fillStyle = aura;
   ctx.beginPath();
@@ -213,11 +226,12 @@ export function drawArenaSpecimen(ctx, px, py, specimen, simTime) {
   // Outer rotating holographic calibration ring
   ctx.save();
   ctx.translate(px, py);
-  ctx.rotate(simTime * 0.35);
+  ctx.rotate(simTime * (healthState === 'critical' ? 0.9 : 0.35));
   ctx.beginPath();
   ctx.arc(0, 0, 36, 0, Math.PI * 2);
   ctx.setLineDash([6, 6]);
-  ctx.strokeStyle = specimen.isCalm ? 'rgba(0, 229, 255, 0.48)' : 'rgba(255, 77, 109, 0.42)';
+  ctx.strokeStyle = palette.main;
+  ctx.globalAlpha = 0.52;
   ctx.lineWidth = 1.4;
   ctx.stroke();
   ctx.restore();
@@ -240,52 +254,79 @@ export function drawArenaSpecimen(ctx, px, py, specimen, simTime) {
     ctx.shadowBlur = 0;
   }
 
-  // Stylized multi-layered botanical flora crown
+  // Detailed layered botanical fern fronds (7 fronds with feathered pinnae)
   ctx.translate(px, py);
-  const leaves = specimen.species === 'lotus' ? 8 : specimen.species === 'orchid' ? 6 : 5;
-  for (let i = 0; i < leaves; i += 1) {
-    const a = (i / leaves) * Math.PI * 2 + simTime * 0.18;
-    ctx.save();
-    ctx.rotate(a);
-    ctx.fillStyle = baseColor;
-    ctx.globalAlpha = 0.88;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(10, -8.5, 20, 0);
-    ctx.quadraticCurveTo(10, 8.5, 0, 0);
-    ctx.fill();
+  const frondCount = specimen.species === 'lotus' ? 8 : specimen.species === 'orchid' ? 6 : 7;
+  const frondLen = 28;
+  const swayBase = Math.sin(simTime * 1.9) * 0.045;
 
-    // Inner luminous vein
-    ctx.strokeStyle = 'rgba(242, 255, 249, 0.6)';
-    ctx.lineWidth = 1;
+  for (let f = 0; f < frondCount; f += 1) {
+    const baseAngle = -Math.PI * 0.5 + ((f / (frondCount - 1)) - 0.5) * Math.PI * 1.15;
+    const angle = baseAngle + swayBase * (f % 2 === 0 ? 1 : -1);
+    const lenScale = 0.78 + 0.22 * Math.cos(((f / (frondCount - 1)) - 0.5) * Math.PI);
+    const L = frondLen * lenScale;
+
+    ctx.save();
+    ctx.rotate(angle);
+
+    // Frond stem (rachis)
+    ctx.strokeStyle = specimen.isCalm ? '#a7f3d0' : baseColor;
+    ctx.lineWidth = 1.4;
+    ctx.shadowColor = baseColor;
+    ctx.shadowBlur = 8;
     ctx.beginPath();
-    ctx.moveTo(2, 0);
-    ctx.lineTo(15, 0);
+    ctx.moveTo(0, 4);
+    ctx.quadraticCurveTo(L * 0.45, -2.5, L, 0);
     ctx.stroke();
+
+    // Feathered fern leaflets (pinnae) along both sides of the rachis
+    const pairs = 6;
+    for (let p = 1; p <= pairs; p += 1) {
+      const tFrac = p / (pairs + 1);
+      const lx = L * tFrac;
+      const ly = -Math.sin(tFrac * Math.PI) * 1.2;
+      const pinnaLen = (1 - tFrac * 0.68) * 7.8;
+
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(side * 0.72);
+        const leafGrad = ctx.createLinearGradient(0, 0, pinnaLen, 0);
+        leafGrad.addColorStop(0, specimen.isCalm ? '#2eff96' : baseColor);
+        leafGrad.addColorStop(1, specimen.isCalm ? '#29f2ff' : spec.accentColor);
+        ctx.fillStyle = leafGrad;
+        ctx.globalAlpha = 0.88;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(pinnaLen * 0.5, -2.1, pinnaLen, 0);
+        ctx.quadraticCurveTo(pinnaLen * 0.5, 2.1, 0, 0);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
     ctx.restore();
   }
 
-  // Inner secondary petals
-  for (let i = 0; i < leaves; i += 1) {
-    const a = ((i + 0.5) / leaves) * Math.PI * 2 - simTime * 0.12;
-    ctx.save();
-    ctx.rotate(a);
-    ctx.fillStyle = specimen.isCalm ? '#00e5ff' : '#9b43ff';
-    ctx.globalAlpha = 0.72;
+  // Rising emerald energy spores around the fern
+  ctx.shadowBlur = 0;
+  for (let s = 0; s < 7; s += 1) {
+    const phase = (simTime * 0.9 + s * 0.41) % 1;
+    const sx = Math.sin(simTime * 1.6 + s * 2.1) * 18;
+    const sy = 16 - phase * 42;
+    ctx.globalAlpha = (1 - phase) * 0.85;
+    ctx.fillStyle = s % 2 === 0 ? '#2eff96' : '#29f2ff';
     ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(6, -4.5, 11.5, 0);
-    ctx.quadraticCurveTo(6, 4.5, 0, 0);
+    ctx.arc(sx, sy, 1.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
   }
 
-  // Glowing golden stamen core
+  // Glowing bioluminescent core node at fern base
+  ctx.globalAlpha = 1;
   ctx.beginPath();
-  ctx.arc(0, 0, 5.4, 0, Math.PI * 2);
-  ctx.fillStyle = '#FFE47A';
-  ctx.shadowColor = '#F5C451';
-  ctx.shadowBlur = 10;
+  ctx.arc(0, 3, 4.2, 0, Math.PI * 2);
+  ctx.fillStyle = specimen.isCalm ? '#a7f3d0' : '#2eff96';
+  ctx.shadowColor = '#2eff96';
+  ctx.shadowBlur = 12;
   ctx.fill();
   ctx.restore();
 }

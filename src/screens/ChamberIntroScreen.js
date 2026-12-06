@@ -1,11 +1,10 @@
 import { SCREENS } from '../config/constants.js';
 import { getLevelConfig } from '../levels/levels.js';
-import { drawContainmentVessel, SPECIMEN_SPECIES } from '../render/BotanicalSpecimenRenderer.js';
+import { SpecimenChamber } from '../components/SpecimenChamber.js';
+import { iconPlay, renderEmblem } from '../ui/Icons.js';
 
 /**
- * Chamber Intro briefing screen matching the reference sheet:
- * showcases the target botanical specimen inside an illuminated glass vessel
- * alongside chamber objective, time limit, move limit, and Start action.
+ * Chamber Introduction Screen — Pre-calibration briefing before entering Gameplay.
  */
 export class ChamberIntroScreen {
   constructor({ sceneManager, store, eventBus }) {
@@ -13,127 +12,116 @@ export class ChamberIntroScreen {
     this.store = store;
     this.eventBus = eventBus;
     this.rafId = null;
+    this.specimenChamber = null;
   }
 
   mount(root, params = {}) {
     const levelId = params.levelId || this.store.get().currentLevelId || 1;
     this.store.patch({ currentLevelId: levelId });
     const cfg = getLevelConfig(levelId);
-    const primarySpec = (cfg.specimens || cfg.payloads || [])[0] || {};
-    const speciesKey = primarySpec.species || 'orchid';
-    const speciesInfo = SPECIMEN_SPECIES[speciesKey] || SPECIMEN_SPECIES.orchid;
+    const primary = (cfg.specimens || cfg.payloads || [])[0] || {
+      name: 'Fern Spore',
+      species: 'fern',
+      calmThreshold: 0.26
+    };
     const playerEmitters = (cfg.emitters || []).filter((e) => !e.isDisturbance);
-    const disturbanceCount = (cfg.emitters || []).length - playerEmitters.length;
-    const controlCaps = [
-      playerEmitters.some((e) => !e.lockPhase) ? 'Phase' : null,
-      playerEmitters.some((e) => !e.lockAmplitude) ? 'Amplitude' : null,
-      playerEmitters.some((e) => !e.lockFrequency) ? 'Frequency' : null,
-      playerEmitters.some((e) => !e.lockPosition) ? '2D Position' : null
-    ]
-      .filter(Boolean)
-      .join(' · ') || 'Calibrated';
+    const disturbances = (cfg.emitters || []).filter((e) => e.isDisturbance);
+    const chamberNum = String(cfg.id).padStart(2, '0');
 
     root.innerHTML = `
-      <div class="screen-container">
-        <header class="screen-topbar">
-          <div class="screen-topbar-title">
-            <button id="btn-intro-back" class="btn btn-sm" type="button">← Back</button>
+      <div class="lab-page">
+        <header class="lab-topbar">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button type="button" class="btn btn-metal" id="btn-ci-back">← CHAMBERS</button>
+            ${renderEmblem(34)}
             <div>
-              <span class="badge badge-cyan">${cfg.code} · ${cfg.difficulty}</span>
-              <h1 class="screen-heading" style="margin-top:0.25rem;">${cfg.name}</h1>
+              <span class="label-meta text-cyan">CHAMBER ${chamberNum} BRIEFING</span>
+              <h2 class="font-display" style="font-size:1.2rem;">${cfg.name}</h2>
             </div>
           </div>
+          <span class="hud-capsule label-meta text-emerald">${cfg.difficulty}</span>
         </header>
 
-        <div class="intro-layout">
-          <div class="panel-glass vessel-stage bracketed">
-            <canvas id="intro-vessel-canvas" class="vessel-canvas" width="340" height="320"></canvas>
-            <span class="badge badge-neon">${primarySpec.name || speciesInfo.name}</span>
-          </div>
-
-          <section class="panel-metallic" style="padding:1.5rem;display:flex;flex-direction:column;gap:1rem;">
-            <h2 class="section-heading">Chamber Briefing</h2>
-            <p class="muted-copy">${cfg.summary}</p>
-            <div class="hairline-divider"></div>
-
-            <div class="modal-metrics-grid">
-              <div class="summary-stat">
-                <span class="telemetry-label">Specimen</span>
-                <span class="telemetry-value" style="font-size:0.95rem;">${primarySpec.name || speciesInfo.name}</span>
+        <div class="lab-scroll-body" style="display:flex;align-items:center;">
+          <section class="holo-panel center-stage-card" style="display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:center;">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="specimen-chamber-box" style="height:170px;">
+                <canvas id="ci-specimen-canvas" style="width:100%;height:100%;"></canvas>
               </div>
-              <div class="summary-stat">
-                <span class="telemetry-label">Stability Threshold</span>
-                <span class="telemetry-value" style="color:var(--accent-neon);">RMS ≤ ${(primarySpec.calmThreshold ?? 0.24).toFixed(2)}</span>
-              </div>
-              <div class="summary-stat">
-                <span class="telemetry-label">Emitter Array</span>
-                <span class="telemetry-value" style="font-size:0.9rem;">${playerEmitters.length} Emitters · ${disturbanceCount} Disturbance</span>
-              </div>
-              <div class="summary-stat">
-                <span class="telemetry-label">Available Controls</span>
-                <span class="telemetry-value" style="font-size:0.86rem;color:var(--accent-cyan);">${controlCaps}</span>
-              </div>
-              <div class="summary-stat">
-                <span class="telemetry-label">Time Limit</span>
-                <span class="telemetry-value">${cfg.timeLimit ? `${cfg.timeLimit}s` : 'Unlimited'}</span>
-              </div>
-              <div class="summary-stat">
-                <span class="telemetry-label">Move Budget</span>
-                <span class="telemetry-value">${cfg.moveLimit ? `${cfg.moveLimit} Moves` : `Par ${cfg.parMoves}`}</span>
-              </div>
+              <span class="label-meta text-center text-emerald" style="text-align:center;">${primary.name}</span>
             </div>
 
-            <div class="hairline-divider"></div>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div>
+                <span class="label-meta text-cyan">MISSION OBJECTIVE</span>
+                <p style="margin-top:6px;color:var(--text-primary);font-size:0.96rem;line-height:1.5;">
+                  ${cfg.summary}
+                </p>
+                ${
+                  cfg.tutorialHint
+                    ? `<p style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(41,242,255,0.08);border:1px solid rgba(41,242,255,0.25);font-size:0.82rem;color:var(--text-secondary);">${cfg.tutorialHint}</p>`
+                    : ''
+                }
+              </div>
 
-            <div style="display:flex;gap:0.75rem;justify-content:flex-end;flex-wrap:wrap;">
-              <button id="btn-intro-levels" class="btn" type="button">Level Select</button>
-              <button id="btn-intro-start" class="btn btn-primary" type="button" style="min-width:160px;">
-                ▶ Start Chamber
-              </button>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+                <div class="telemetry-row" style="flex-direction:column;align-items:flex-start;">
+                  <span class="label-meta" style="font-size:0.6rem;">Player Emitters</span>
+                  <span class="mono text-cyan" style="font-weight:700;">${playerEmitters.length}</span>
+                </div>
+                <div class="telemetry-row" style="flex-direction:column;align-items:flex-start;">
+                  <span class="label-meta" style="font-size:0.6rem;">Disturbances</span>
+                  <span class="mono text-red" style="font-weight:700;">${disturbances.length}</span>
+                </div>
+                <div class="telemetry-row" style="flex-direction:column;align-items:flex-start;">
+                  <span class="label-meta" style="font-size:0.6rem;">Target RMS</span>
+                  <span class="mono text-emerald" style="font-weight:700;">≤ ${primary.calmThreshold.toFixed(2)}</span>
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:4px;">
+                <button type="button" class="btn btn-emerald" id="btn-ci-launch" style="padding:11px 24px;">
+                  ${iconPlay(15)}
+                  <span>INITIALIZE CHAMBER</span>
+                </button>
+              </div>
             </div>
           </section>
         </div>
       </div>
     `;
 
-    root.querySelector('#btn-intro-back')?.addEventListener('click', () => {
+    const canvas = root.querySelector('#ci-specimen-canvas');
+    this.specimenChamber = new SpecimenChamber(canvas, {
+      ...primary,
+      regionRms: 0.45,
+      isCalm: false,
+      isLocked: false,
+      holdProgress: 0,
+      holdRequired: primary.holdRequired || 1.6,
+      jitterX: 0,
+      jitterY: 0
+    });
+
+    const start = performance.now();
+    const loop = (now) => {
+      this.specimenChamber?.render((now - start) * 0.001);
+      this.rafId = requestAnimationFrame(loop);
+    };
+    this.rafId = requestAnimationFrame(loop);
+
+    root.querySelector('#btn-ci-back')?.addEventListener('click', () => {
       this.eventBus.emit('ui:click');
       this.sceneManager.navigate(SCREENS.LEVEL_SELECT);
     });
-
-    root.querySelector('#btn-intro-levels')?.addEventListener('click', () => {
+    root.querySelector('#btn-ci-launch')?.addEventListener('click', () => {
       this.eventBus.emit('ui:click');
-      this.sceneManager.navigate(SCREENS.LEVEL_SELECT);
+      this.sceneManager.navigate(SCREENS.GAMEPLAY, { levelId });
     });
-
-    root.querySelector('#btn-intro-start')?.addEventListener('click', () => {
-      this.eventBus.emit('ui:click');
-      this.sceneManager.navigate(SCREENS.GAMEPLAY, {
-        levelId,
-        guided: Boolean(params.guided || levelId === 1)
-      });
-    });
-
-    const canvas = root.querySelector('#intro-vessel-canvas');
-    if (canvas) {
-      const ctx = canvas.getContext('2d');
-      const render = (ms) => {
-        const reduced = this.store.get().settings.reducedMotion;
-        drawContainmentVessel(ctx, canvas.width, canvas.height, {
-          species: speciesKey,
-          state: 'vibrant',
-          time: reduced ? 0 : ms * 0.001
-        });
-        this.rafId = window.requestAnimationFrame(render);
-      };
-      this.rafId = window.requestAnimationFrame(render);
-    }
   }
 
   unmount() {
-    if (this.rafId !== null) {
-      window.cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    this.rafId = null;
   }
 }

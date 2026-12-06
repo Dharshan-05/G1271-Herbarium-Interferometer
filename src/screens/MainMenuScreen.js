@@ -1,162 +1,133 @@
-import { GAME_META, SCREENS } from '../config/constants.js';
+import { SCREENS } from '../config/constants.js';
 import { SpecimenChamber } from '../components/SpecimenChamber.js';
-import { iconSound, iconTrophy, renderEmblem } from '../ui/Icons.js';
+import { iconPlay, iconSettings, iconStar, renderEmblem } from '../ui/Icons.js';
 
 /**
- * SCREEN 01 — Cinematic Botanical Laboratory Main Menu.
+ * Main Menu Screen — Futuristic Botanical Interferometry Laboratory Entry.
  */
 export class MainMenuScreen {
   constructor({ sceneManager, store, eventBus }) {
     this.sceneManager = sceneManager;
     this.store = store;
     this.eventBus = eventBus;
-    this.chamber = null;
+    this.rafId = null;
+    this.specimenChamber = null;
   }
 
   mount(root) {
+    const { progress } = this.store.get();
     const summary = this.store.getSummary();
-    const continueLevel = Math.min(summary.unlockedLevel, GAME_META.totalLevels);
-    const hasProgress = summary.completedCount > 0 || summary.unlockedLevel > 1;
-    const { muted } = this.store.get().settings;
+    const totalStars = summary.totalStars;
+    const clearedCount = summary.completedCount;
+    const nextLevel = Math.min(20, Math.max(1, progress.currentLevelId || summary.unlockedLevel || 1));
 
     root.innerHTML = `
-      <div class="screen-container">
-        <header class="screen-topbar">
-          <div class="screen-topbar-title">
+      <div class="lab-page">
+        <header class="lab-topbar">
+          <div class="gp-brand">
             ${renderEmblem(38)}
-            <span class="badge badge-amber font-mono">${GAME_META.id} · GameHub</span>
-            <span class="muted-copy" style="font-size:0.82rem;">Botanical Research Facility</span>
+            <div class="gp-brand-text">
+              <span class="gp-brand-title">G1271</span>
+              <span class="gp-brand-sub">Herbarium Interferometer</span>
+            </div>
           </div>
-          <div class="utility-icon-bar">
-            <button id="btn-top-sound" class="btn btn-icon" type="button" aria-label="Toggle mute" title="Audio Mute">${iconSound(muted)}</button>
-            <button id="btn-top-ach" class="btn btn-icon" type="button" aria-label="Achievements" title="Achievements">${iconTrophy(18)}</button>
-            <button id="btn-top-settings" class="btn btn-sm" type="button">Settings</button>
+          <div class="hud-capsule">
+            <span class="mono text-emerald" style="font-size:0.82rem;font-weight:700;">${clearedCount} / 20 CHAMBERS</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;" class="mono text-gold">${iconStar(true, 15)} ${totalStars} / 60</span>
           </div>
         </header>
 
-        <div class="menu-layout">
-          <section class="panel-glass menu-hero-panel bracketed" aria-label="Main Menu">
-            <div>
-              <h1 class="lab-title">${GAME_META.title}</h1>
-              <p class="section-heading" style="margin-top:0.35rem;color:var(--accent-cyan);">
-                SCIENCE • STRATEGY • PRECISION
+        <div class="menu-hero-grid">
+          <section style="display:flex;flex-direction:column;gap:20px;">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <span class="label-meta text-cyan">BOTANICAL WAVE ACOUSTICS LAB</span>
+              <h1 class="menu-title">HERBARIUM INTERFEROMETER</h1>
+              <p style="color:var(--text-secondary);font-size:1rem;max-width:520px;line-height:1.55;">
+                Stabilize delicate botanical specimens inside a 2D spatial wave chamber. Tune emitter phase and amplitude to sculpt destructive interference nodes around each living target.
               </p>
             </div>
 
-            <p class="muted-copy">
-              Operate multi-emitter spatial interferometers inside the containment lab to cancel
-              unwanted ripples and stabilize rare botanical specimens.
-            </p>
-
-            <div class="menu-stack-buttons">
-              <button id="btn-play" class="btn btn-primary" type="button">
-                ▶ PLAY
+            <div class="menu-actions-stack">
+              <button type="button" class="btn btn-emerald" id="btn-menu-play" style="padding:13px 24px;font-size:0.9rem;">
+                ${iconPlay(16)}
+                <span>${clearedCount > 0 ? `CONTINUE · CHAMBER ${String(nextLevel).padStart(2, '0')}` : 'ENTER LABORATORY'}</span>
               </button>
-              ${
-                hasProgress
-                  ? `<button id="btn-continue" class="btn btn-cyan" type="button">
-                      CONTINUE · CHAMBER ${String(continueLevel).padStart(2, '0')}
-                    </button>`
-                  : `<button id="btn-continue" class="btn btn-cyan" type="button" disabled title="Complete Chamber 01 to unlock progression">
-                      CONTINUE · NO SAVED RUN
-                    </button>`
-              }
-              <button id="btn-levels" class="btn" type="button">LEVEL SELECT</button>
-              <button id="btn-settings" class="btn" type="button">SETTINGS</button>
-              <button id="btn-achievements" class="btn" type="button">ACHIEVEMENTS</button>
-              <button id="btn-how-to-play" class="btn" type="button">HOW TO PLAY</button>
-              <button id="btn-quit" class="btn btn-danger" type="button">EXIT</button>
+              <button type="button" class="btn btn-metal" id="btn-menu-levels">CHAMBER SELECT (20)</button>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <button type="button" class="btn btn-metal" id="btn-menu-howto">HOW TO PLAY</button>
+                <button type="button" class="btn btn-metal" id="btn-menu-achievements">ACHIEVEMENTS</button>
+              </div>
+              <button type="button" class="btn btn-ghost" id="btn-menu-settings">
+                ${iconSettings(15)}
+                <span>LABORATORY SETTINGS</span>
+              </button>
             </div>
           </section>
 
-          <aside class="panel-metallic vessel-stage bracketed" aria-label="Containment Specimen Vessel">
-            <div class="control-header" style="width:100%;">
-              <span class="section-heading">Glass Specimen Chamber</span>
-              <span class="badge badge-cyan">${summary.unlockedAchievements}/14 Discoveries</span>
+          <aside class="arena-metal-frame menu-specimen-showcase">
+            <span class="arena-corner-bracket arena-corner-bracket--tl"></span>
+            <span class="arena-corner-bracket arena-corner-bracket--tr"></span>
+            <span class="arena-corner-bracket arena-corner-bracket--bl"></span>
+            <span class="arena-corner-bracket arena-corner-bracket--br"></span>
+            <div class="arena-inner-bezel" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:12px;">
+              <span class="label-meta text-emerald">SPECIMEN CONTAINMENT UNIT · ACTIVE</span>
+              <canvas id="menu-specimen-canvas" style="width:240px;height:180px;" aria-label="Specimen Preview"></canvas>
+              <div class="wave-legend-pill">
+                <span class="legend-item"><span class="legend-dot legend-dot--cyan"></span>Phase</span>
+                <span class="legend-item"><span class="legend-dot legend-dot--violet"></span>Harmonic</span>
+                <span class="legend-item"><span class="legend-dot legend-dot--emerald"></span>Equilibrium</span>
+              </div>
             </div>
-            <canvas id="menu-preview-canvas" class="vessel-canvas" width="360" height="340"></canvas>
-            <span class="muted-copy font-mono" style="font-size:0.78rem;">
-              W(x,y,t) = Σ A·D(r)·sin(kr − ωt + φ)
-            </span>
           </aside>
         </div>
-
-        <footer class="panel-metallic menu-footer-bar" aria-label="Laboratory Status">
-          <span><strong style="color:var(--accent-neon);">G1271</strong> · A Science Puzzle Adventure</span>
-          <span class="font-mono" style="color:var(--text-secondary);">
-            ${summary.completedCount}/${GAME_META.totalLevels} Chambers · ${summary.totalStars}/${summary.maxStars} ★ · ${summary.totalScore.toLocaleString()} pts
-          </span>
-          <span class="badge badge-neon">Lab Status: Nominal</span>
-        </footer>
       </div>
     `;
 
-    this.bindEvents(root, continueLevel);
-    this.chamber = new SpecimenChamber(root.querySelector('#menu-preview-canvas'), this.store, {
-      species: 'orchid',
-      state: 'vibrant'
-    });
-    this.chamber.start();
-  }
-
-  bindEvents(root, continueLevel) {
-    const clickSound = () => this.eventBus.emit('ui:click');
-
-    root.querySelector('#btn-play')?.addEventListener('click', () => {
-      clickSound();
-      this.store.patch({ currentLevelId: 1 });
-      this.sceneManager.navigate(SCREENS.GAMEPLAY, { levelId: 1, guided: true });
+    const canvas = root.querySelector('#menu-specimen-canvas');
+    this.specimenChamber = new SpecimenChamber(canvas, {
+      name: 'Fern Spore',
+      species: 'fern',
+      calmThreshold: 0.26,
+      regionRms: 0.14,
+      isCalm: true,
+      isLocked: false,
+      holdProgress: 1.6,
+      holdRequired: 1.6,
+      jitterX: 0,
+      jitterY: 0
     });
 
-    root.querySelector('#btn-continue')?.addEventListener('click', () => {
-      clickSound();
-      this.store.patch({ currentLevelId: continueLevel });
-      this.sceneManager.navigate(SCREENS.CHAMBER_INTRO, { levelId: continueLevel });
-    });
+    const start = performance.now();
+    const animate = (now) => {
+      this.specimenChamber?.render((now - start) * 0.001);
+      this.rafId = requestAnimationFrame(animate);
+    };
+    this.rafId = requestAnimationFrame(animate);
 
-    root.querySelector('#btn-levels')?.addEventListener('click', () => {
-      clickSound();
+    root.querySelector('#btn-menu-play')?.addEventListener('click', () => {
+      this.eventBus.emit('ui:click');
+      this.sceneManager.navigate(SCREENS.CHAMBER_INTRO, { levelId: nextLevel });
+    });
+    root.querySelector('#btn-menu-levels')?.addEventListener('click', () => {
+      this.eventBus.emit('ui:click');
       this.sceneManager.navigate(SCREENS.LEVEL_SELECT);
     });
-
-    root.querySelector('#btn-how-to-play')?.addEventListener('click', () => {
-      clickSound();
+    root.querySelector('#btn-menu-howto')?.addEventListener('click', () => {
+      this.eventBus.emit('ui:click');
       this.sceneManager.navigate(SCREENS.HOW_TO_PLAY);
     });
-
-    const goAchievements = () => {
-      clickSound();
+    root.querySelector('#btn-menu-achievements')?.addEventListener('click', () => {
+      this.eventBus.emit('ui:click');
       this.sceneManager.navigate(SCREENS.ACHIEVEMENTS);
-    };
-    root.querySelector('#btn-achievements')?.addEventListener('click', goAchievements);
-    root.querySelector('#btn-top-ach')?.addEventListener('click', goAchievements);
-
-    const goSettings = () => {
-      clickSound();
-      this.sceneManager.navigate(SCREENS.SETTINGS);
-    };
-    root.querySelector('#btn-settings')?.addEventListener('click', goSettings);
-    root.querySelector('#btn-top-settings')?.addEventListener('click', goSettings);
-
-    root.querySelector('#btn-top-sound')?.addEventListener('click', (e) => {
-      const nextMuted = !this.store.get().settings.muted;
-      this.store.updateSettings({ muted: nextMuted });
-      e.currentTarget.innerHTML = iconSound(nextMuted);
-      clickSound();
     });
-
-    root.querySelector('#btn-quit')?.addEventListener('click', () => {
-      clickSound();
-      this.eventBus.emit('toast:show', {
-        title: 'Laboratory Session Standby',
-        message: 'Progress is saved locally. You may safely close this browser tab to exit.',
-        tone: 'cyan'
-      });
+    root.querySelector('#btn-menu-settings')?.addEventListener('click', () => {
+      this.eventBus.emit('ui:click');
+      this.sceneManager.navigate(SCREENS.SETTINGS, { returnTo: SCREENS.MAIN_MENU });
     });
   }
 
   unmount() {
-    this.chamber?.stop();
-    this.chamber = null;
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    this.rafId = null;
   }
 }

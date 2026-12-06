@@ -91,7 +91,20 @@ function bootstrap() {
   });
 
   backdrop.start();
-  sceneManager.navigate(SCREENS.MAIN_MENU);
+
+  const savedProgress = store.get().progress;
+  const targetScreen = savedProgress.lastScreen || SCREENS.MAIN_MENU;
+  const restoredLevelId = Math.max(1, Math.min(savedProgress.unlockedLevel || 1, savedProgress.currentLevelId || 1));
+
+  if (targetScreen === SCREENS.GAMEPLAY || targetScreen === SCREENS.CHAMBER_INTRO) {
+    sceneManager.navigate(targetScreen, { levelId: restoredLevelId });
+  } else if (targetScreen === SCREENS.CAMPAIGN_COMPLETE && savedProgress.campaignCompleted) {
+    sceneManager.navigate(SCREENS.CAMPAIGN_COMPLETE);
+  } else if (targetScreen === SCREENS.LEVEL_SELECT) {
+    sceneManager.navigate(SCREENS.LEVEL_SELECT);
+  } else {
+    sceneManager.navigate(SCREENS.MAIN_MENU);
+  }
 }
 
 bootstrap();

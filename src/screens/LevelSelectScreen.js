@@ -1,235 +1,141 @@
-import { DIFFICULTY, SCREENS } from '../config/constants.js';
-import { renderLevelCard } from '../components/LevelCard.js';
-import { LEVEL_METADATA } from '../levels/levelCatalog.js';
-import { getLevelConfig } from '../levels/levels.js';
-import { evaluateTotalSpatialWave } from '../physics/SpatialWaveMath.js';
+import { SCREENS } from '../config/constants.js';
+import { ALL_LEVELS } from '../levels/levels.js';
+import { iconStar, renderEmblem } from '../ui/Icons.js';
 
-const SECTIONS = [
-  { id: 'All', label: 'All', range: [1, 20] },
-  { id: 'Section 1', label: 'I. Foundation', range: [1, 4] },
-  { id: 'Section 2', label: 'II. Calibration', range: [5, 8] },
-  { id: 'Section 3', label: 'III. Interference', range: [9, 12] },
-  { id: 'Section 4', label: 'IV. Spatial', range: [13, 16] },
-  { id: 'Section 5', label: 'V. Quantum', range: [17, 20] }
+const TIERS = [
+  { id: 'all', label: 'All 20 Chambers', range: [1, 20] },
+  { id: 't1', label: 'Tier I · Foundation (01–05)', range: [1, 5] },
+  { id: 't2', label: 'Tier II · Interference (06–10)', range: [6, 10] },
+  { id: 't3', label: 'Tier III · Refraction (11–15)', range: [11, 15] },
+  { id: 't4', label: 'Tier IV · Mastery (16–20)', range: [16, 20] }
 ];
 
 /**
- * SCREEN 02 — Level Selection across 5 difficulty sections and 20 metallic cards.
+ * Level Selection Screen — 20 Chambers across 4 Difficulty Tiers.
  */
 export class LevelSelectScreen {
   constructor({ sceneManager, store, eventBus }) {
     this.sceneManager = sceneManager;
     this.store = store;
     this.eventBus = eventBus;
-    this.activeSection = 'All';
-    this.selectedLevelId = 1;
+    this.activeTier = 'all';
   }
 
   mount(root) {
-    const { progress, currentLevelId } = this.store.get();
-    this.selectedLevelId = Math.min(currentLevelId || 1, progress.unlockedLevel);
-    this.render(root, true);
+    this._render(root);
   }
 
-  render(root, animate = false) {
-    const { progress } = this.store.get();
-    const activeSecObj = SECTIONS.find((s) => s.id === this.activeSection) || SECTIONS[0];
-    const [minId, maxId] = activeSecObj.range;
-    const filtered = LEVEL_METADATA.filter((lvl) => lvl.id >= minId && lvl.id <= maxId);
-
-    const previewMeta =
-      LEVEL_METADATA.find((lvl) => lvl.id === this.selectedLevelId) || LEVEL_METADATA[0];
-    const previewCfg = getLevelConfig(previewMeta.id);
-    const previewSpec = (previewCfg.specimens || previewCfg.payloads || [])[0] || {};
-    const previewStats = progress.completedLevels[previewMeta.id];
-    const previewUnlocked = previewMeta.id <= progress.unlockedLevel;
+  _render(root) {
+    const { progress, currentLevelId } = this.store.get();
+    const summary = this.store.getSummary();
+    const highest = progress.unlockedLevel || 1;
+    const activeLvl = currentLevelId || progress.currentLevelId || 1;
+    const totalStars = summary.totalStars;
+    const tierObj = TIERS.find((t) => t.id === this.activeTier) || TIERS[0];
+    const [minId, maxId] = tierObj.range;
+    const visibleLevels = ALL_LEVELS.filter((lvl) => lvl.id >= minId && lvl.id <= maxId);
 
     root.innerHTML = `
-      <div class="screen-container" style="${animate ? '' : 'animation:none;'}">
-        <header class="screen-topbar">
-          <div class="screen-topbar-title">
-            <button id="btn-back-menu" class="btn btn-sm" type="button">← Back</button>
+      <div class="lab-page">
+        <header class="lab-topbar">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button type="button" class="btn btn-metal" id="btn-ls-back">← MENU</button>
+            ${renderEmblem(34)}
             <div>
-              <h1 class="screen-heading">LEVEL SELECT</h1>
-              <p class="muted-copy" style="font-size:0.82rem;">Five Research Sectors · 20 Botanical Chambers</p>
+              <span class="label-meta text-cyan">CHAMBER DIRECTORY</span>
+              <h2 class="font-display" style="font-size:1.2rem;">SELECT INTERFEROMETER CHAMBER</h2>
             </div>
           </div>
-          <div class="filter-pills" role="tablist" aria-label="Difficulty sections">
-            ${SECTIONS.map(
-              (sec) => `
-              <button
-                type="button"
-                class="tab-btn ${this.activeSection === sec.id ? 'is-active' : ''}"
-                data-section="${sec.id}"
-                role="tab"
-                aria-selected="${this.activeSection === sec.id}"
-              >${sec.label}</button>`
-            ).join('')}
+          <div class="hud-capsule">
+            <span class="mono text-emerald" style="font-size:0.8rem;font-weight:700;">${summary.completedCount} / 20</span>
+            <span class="mono text-gold" style="display:inline-flex;align-items:center;gap:5px;font-weight:700;">
+              ${iconStar(true, 16)} ${totalStars} / 60
+            </span>
           </div>
         </header>
 
-        <div class="level-select-body">
-          <section class="panel-glass level-grid-panel bracketed" aria-label="Chamber Grid">
-            <div class="level-grid-5x4">
-              ${filtered
-                .map((lvl) => {
-                  const isUnlocked = lvl.id <= progress.unlockedLevel;
-                  const record = progress.completedLevels[lvl.id];
-                  return renderLevelCard({
-                    lvl,
-                    isUnlocked,
-                    isSelected: lvl.id === this.selectedLevelId,
-                    stars: record?.stars || 0,
-                    completed: Boolean(record)
-                  });
-                })
-                .join('')}
-            </div>
-          </section>
+        <div class="tier-tabs" role="tablist" aria-label="Chamber Tiers">
+          ${TIERS.map(
+            (t) => `<button type="button" class="tier-tab ${t.id === this.activeTier ? 'is-active' : ''}" data-tier="${t.id}">${t.label}</button>`
+          ).join('')}
+        </div>
 
-          <aside class="panel-metallic level-preview-drawer bracketed" aria-label="Selected Chamber Preview">
-            <div class="control-header">
-              <span class="font-mono" style="color:var(--accent-cyan);font-size:0.84rem;">LEVEL ${previewMeta.id}</span>
-              <span class="badge ${this.getDifficultyBadgeClass(previewMeta.difficulty)}">${previewMeta.difficulty}</span>
-            </div>
-            <h2 class="screen-heading" style="font-size:1.15rem;">${previewMeta.name}</h2>
-            <div class="control-header">
-              <span class="telemetry-label">Specimen</span>
-              <span class="badge badge-neon">${previewSpec.name || 'Fern Spore'}</span>
-            </div>
-            <canvas id="level-preview-canvas" class="level-mini-canvas" width="320" height="170"></canvas>
-            <p class="muted-copy" style="font-size:0.84rem;"><strong>Objective:</strong> ${previewCfg.summary}</p>
-            <div class="hairline-divider"></div>
-            <div class="modal-metrics-grid">
-              <div class="summary-stat">
-                <span class="telemetry-label">Best Score</span>
-                <span class="telemetry-value">${previewStats ? previewStats.bestScore.toLocaleString() : '—'}</span>
-              </div>
-              <div class="summary-stat">
-                <span class="telemetry-label">Best Time</span>
-                <span class="telemetry-value">${previewStats ? `${previewStats.bestTime.toFixed(1)}s` : '—'}</span>
-              </div>
-            </div>
-            <button
-              id="btn-launch-level"
-              type="button"
-              class="btn btn-primary"
-              ${previewUnlocked ? '' : 'disabled'}
-            >
-              ${previewUnlocked ? '▶ PLAY LEVEL' : 'Locked Chamber'}
-            </button>
-          </aside>
+        <div class="lab-scroll-body">
+          <div class="chamber-grid">
+            ${visibleLevels
+              .map((lvl) => {
+                const unlocked = lvl.id <= highest;
+                const rec = progress.completedLevels?.[lvl.id];
+                const completed = Boolean(rec);
+                const isCurrent = lvl.id === activeLvl && unlocked && !completed;
+                const stars = rec?.stars || 0;
+                const best = rec?.bestScore || 0;
+                const num = String(lvl.id).padStart(2, '0');
+                const statusLabel = !unlocked
+                  ? 'LOCKED'
+                  : completed
+                  ? `BEST ${best}`
+                  : isCurrent
+                  ? 'ACTIVE'
+                  : 'READY';
+                const statusClass = !unlocked
+                  ? 'text-muted'
+                  : completed
+                  ? 'text-emerald'
+                  : isCurrent
+                  ? 'text-cyan'
+                  : 'text-secondary';
+                return `
+                  <button
+                    type="button"
+                    class="holo-panel ${completed ? 'holo-panel--emerald' : ''} chamber-card ${unlocked ? '' : 'is-locked'}"
+                    data-level-id="${lvl.id}"
+                    ${unlocked ? '' : 'disabled'}
+                  >
+                    <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+                      <span class="mono text-cyan" style="font-weight:700;font-size:0.86rem;">CHAMBER ${num}</span>
+                      <span class="label-meta" style="font-size:0.6rem;">${completed ? 'COMPLETED' : lvl.difficulty}</span>
+                    </div>
+                    <strong style="font-size:0.98rem;color:var(--text-primary);">${lvl.name}</strong>
+                    <p style="font-size:0.78rem;color:var(--text-secondary);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+                      ${lvl.summary}
+                    </p>
+                    <div style="display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:auto;padding-top:6px;border-top:1px solid rgba(41,242,255,0.14);">
+                      <span style="display:inline-flex;gap:3px;">
+                        ${iconStar(stars >= 1, 14)}${iconStar(stars >= 2, 14)}${iconStar(stars >= 3, 14)}
+                      </span>
+                      <span class="mono ${statusClass}" style="font-size:0.74rem;font-weight:700;">
+                        ${statusLabel}
+                      </span>
+                    </div>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
         </div>
       </div>
     `;
 
-    this.drawSpatialMiniPreview(root.querySelector('#level-preview-canvas'), previewCfg);
-    this.bindEvents(root);
-  }
-
-  getDifficultyBadgeClass(difficulty) {
-    switch (difficulty) {
-      case DIFFICULTY.FUNDAMENTAL:
-        return 'badge-neon';
-      case DIFFICULTY.INTERMEDIATE:
-        return 'badge-cyan';
-      case DIFFICULTY.ADVANCED:
-        return 'badge-amber';
-      case DIFFICULTY.EXPERT:
-        return 'badge-coral';
-      default:
-        return '';
-    }
-  }
-
-  drawSpatialMiniPreview(canvas, cfg) {
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-
-    const emitters = (cfg.emitters || []).map((em) => ({ ...em, enabled: em.enabled ?? true }));
-    const gw = 64;
-    const gh = 36;
-    const cellW = w / gw;
-    const cellH = h / gh;
-
-    for (let gy = 0; gy < gh; gy += 1) {
-      const dy = ((gy + 0.5) / gh) * 100;
-      for (let gx = 0; gx < gw; gx += 1) {
-        const dx = ((gx + 0.5) / gw) * 100;
-        const val = evaluateTotalSpatialWave(emitters, dx, dy, 0, cfg.obstacles || []);
-        const mag = Math.min(1, Math.abs(val) / 1.5);
-        ctx.fillStyle =
-          val >= 0
-            ? `rgba(0, 229, 255, ${0.08 + mag * 0.42})`
-            : `rgba(155, 67, 255, ${0.08 + mag * 0.42})`;
-        ctx.fillRect(gx * cellW, gy * cellH, cellW + 1, cellH + 1);
-      }
-    }
-
-    for (const em of emitters) {
-      const px = (em.x / 100) * w;
-      const py = ((em.y ?? 50) / 100) * h;
-      ctx.beginPath();
-      ctx.arc(px, py, 5, 0, Math.PI * 2);
-      ctx.fillStyle = em.isDisturbance ? '#FF365D' : '#00E5FF';
-      ctx.fill();
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-
-    const specs = cfg.specimens || cfg.payloads || [];
-    for (const sp of specs) {
-      const tx = ((sp.targetX ?? 50) / 100) * w;
-      const ty = ((sp.targetY ?? 50) / 100) * h;
-      ctx.beginPath();
-      ctx.arc(tx, ty, 7, 0, Math.PI * 2);
-      ctx.fillStyle = '#00FF85';
-      ctx.fill();
-    }
-  }
-
-  bindEvents(root) {
-    root.querySelector('#btn-back-menu')?.addEventListener('click', () => {
+    root.querySelector('#btn-ls-back')?.addEventListener('click', () => {
       this.eventBus.emit('ui:click');
       this.sceneManager.navigate(SCREENS.MAIN_MENU);
     });
 
-    root.querySelectorAll('[data-section]').forEach((btn) => {
+    root.querySelectorAll('[data-tier]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        this.activeTier = btn.dataset.tier;
         this.eventBus.emit('ui:click');
-        this.activeSection = btn.getAttribute('data-section');
-        this.render(root, false);
+        this._render(root);
       });
     });
 
-    root.querySelectorAll('.level-card').forEach((card) => {
+    root.querySelectorAll('[data-level-id]').forEach((card) => {
       card.addEventListener('click', () => {
-        const levelId = Number(card.getAttribute('data-level-id'));
-        const unlocked = levelId <= this.store.get().progress.unlockedLevel;
+        const levelId = Number(card.dataset.levelId);
         this.eventBus.emit('ui:click');
-        if (this.selectedLevelId === levelId && unlocked) {
-          this.store.patch({ currentLevelId: levelId });
-          this.sceneManager.navigate(SCREENS.CHAMBER_INTRO, { levelId });
-          return;
-        }
-        this.selectedLevelId = levelId;
-        this.render(root, false);
-      });
-    });
-
-    root.querySelector('#btn-launch-level')?.addEventListener('click', () => {
-      this.eventBus.emit('ui:click');
-      const levelId = this.selectedLevelId;
-      if (levelId <= this.store.get().progress.unlockedLevel) {
-        this.store.patch({ currentLevelId: levelId });
         this.sceneManager.navigate(SCREENS.CHAMBER_INTRO, { levelId });
-      }
+      });
     });
   }
-
-  unmount() {}
 }

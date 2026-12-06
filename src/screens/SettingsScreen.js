@@ -1,266 +1,159 @@
-import { DEFAULT_SETTINGS, GRAPHICS_QUALITY, OVERLAYS, SCREENS } from '../config/constants.js';
+import { GRAPHICS_QUALITY, OVERLAYS, SCREENS } from '../config/constants.js';
+import { renderEmblem } from '../ui/Icons.js';
 
 /**
- * Settings screen managing Master/Music/SFX audio volumes, mute state,
- * fullscreen display, graphics quality, reduced motion, and guarded progress reset.
+ * Laboratory Settings Screen — Audio, Graphics Quality, Accessibility, and Save Reset.
  */
 export class SettingsScreen {
   constructor({ sceneManager, store, eventBus }) {
     this.sceneManager = sceneManager;
     this.store = store;
     this.eventBus = eventBus;
-    this.returnToGameplay = false;
   }
 
   mount(root, params = {}) {
-    this.returnToGameplay = Boolean(params.returnToGameplay);
-    this.render(root);
-  }
-
-  render(root) {
-    const { settings } = this.store.get();
-    const isFullscreen = Boolean(document.fullscreenElement);
+    const returnTo = params.returnTo || SCREENS.MAIN_MENU;
+    const returnLevelId = params.levelId || this.store.get().currentLevelId || 1;
+    const s = this.store.get().settings;
 
     root.innerHTML = `
-      <div class="screen-container">
-        <header class="screen-topbar">
-          <div class="screen-topbar-title">
-            <button id="btn-settings-back" class="btn btn-sm" type="button">
-              ${this.returnToGameplay ? 'Back to Chamber' : 'Back to Menu'}
-            </button>
+      <div class="lab-page">
+        <header class="lab-topbar">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button type="button" class="btn btn-metal" id="btn-set-back">← BACK</button>
+            ${renderEmblem(34)}
             <div>
-              <h1 class="screen-heading">Laboratory Settings</h1>
-              <p class="muted-copy" style="font-size:0.84rem;">Calibrate audio synthesis, visual fidelity, and motion preferences.</p>
+              <span class="label-meta text-cyan">SYSTEM CONFIGURATION</span>
+              <h2 class="font-display" style="font-size:1.2rem;">LABORATORY SETTINGS</h2>
             </div>
           </div>
         </header>
 
-        <div class="settings-grid">
-          <section class="panel-glass" style="padding:1.25rem;display:flex;flex-direction:column;gap:0.85rem;">
-            <h2 class="section-heading">Audio Telemetry</h2>
-            <div class="setting-row">
-              <span>Mute All Audio</span>
-              <button
-                id="toggle-mute"
-                class="toggle-switch"
-                type="button"
-                role="switch"
-                aria-checked="${settings.muted}"
-                aria-label="Mute all audio"
-              >
-                <span class="toggle-switch-knob"></span>
-              </button>
-            </div>
-
-            <label class="control-card">
-              <span class="control-header">
-                <span>Master Volume</span>
-                <span id="val-master" class="font-mono">${Math.round(settings.masterVolume * 100)}%</span>
-              </span>
-              <input id="range-master" class="input-range" type="range" min="0" max="100" value="${Math.round(settings.masterVolume * 100)}" />
-            </label>
-
-            <label class="control-card">
-              <span class="control-header">
-                <span>Ambient Lab Music</span>
-                <span id="val-music" class="font-mono">${Math.round(settings.musicVolume * 100)}%</span>
-              </span>
-              <input id="range-music" class="input-range" type="range" min="0" max="100" value="${Math.round(settings.musicVolume * 100)}" />
-            </label>
-
-            <label class="control-card">
-              <span class="control-header">
-                <span>Wave &amp; UI Effects</span>
-                <span id="val-sfx" class="font-mono">${Math.round(settings.sfxVolume * 100)}%</span>
-              </span>
-              <input id="range-sfx" class="input-range" type="range" min="0" max="100" value="${Math.round(settings.sfxVolume * 100)}" />
-            </label>
-          </section>
-
-          <section class="panel-glass" style="padding:1.25rem;display:flex;flex-direction:column;gap:0.85rem;">
-            <h2 class="section-heading">Display &amp; Accessibility</h2>
+        <div class="lab-scroll-body">
+          <section class="holo-panel center-stage-card" style="display:flex;flex-direction:column;gap:12px;">
+            <span class="label-meta text-cyan">AUDIO SYNTHESIS</span>
 
             <div class="setting-row">
               <div>
-                <div>Fullscreen Chamber</div>
-                <span class="muted-copy" style="font-size:0.8rem;">Toggle immersive laboratory viewport</span>
+                <strong>Master Audio</strong>
+                <p class="text-muted" style="font-size:0.78rem;">Mute or unmute all laboratory audio</p>
               </div>
-              <button id="btn-fullscreen" class="btn btn-sm btn-cyan" type="button">
-                ${isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
-              </button>
+              <button type="button" class="btn btn-metal" id="btn-set-mute">${s.muted ? 'MUTED' : 'ACTIVE'}</button>
+            </div>
+
+            <div class="setting-row">
+              <span>Master Volume (<span class="mono" id="val-master">${Math.round(s.masterVolume * 100)}%</span>)</span>
+              <input type="range" class="holo-slider" id="rng-master" min="0" max="100" value="${Math.round(s.masterVolume * 100)}" style="max-width:220px;" />
+            </div>
+
+            <div class="setting-row">
+              <span>Lab Ambience (<span class="mono" id="val-music">${Math.round(s.musicVolume * 100)}%</span>)</span>
+              <input type="range" class="holo-slider" id="rng-music" min="0" max="100" value="${Math.round(s.musicVolume * 100)}" style="max-width:220px;" />
+            </div>
+
+            <div class="setting-row">
+              <span>Acoustic SFX (<span class="mono" id="val-sfx">${Math.round(s.sfxVolume * 100)}%</span>)</span>
+              <input type="range" class="holo-slider" id="rng-sfx" min="0" max="100" value="${Math.round(s.sfxVolume * 100)}" style="max-width:220px;" />
+            </div>
+
+            <span class="label-meta text-cyan" style="margin-top:6px;">VISUALS & CALIBRATION</span>
+
+            <div class="setting-row">
+              <div>
+                <strong>Graphics Quality</strong>
+                <p class="text-muted" style="font-size:0.78rem;">Wave field resolution & spore particles</p>
+              </div>
+              <div style="display:flex;gap:6px;">
+                ${[GRAPHICS_QUALITY.HIGH, GRAPHICS_QUALITY.BALANCED, GRAPHICS_QUALITY.LOW]
+                  .map(
+                    (q) =>
+                      `<button type="button" class="tier-tab ${s.graphicsQuality === q ? 'is-active' : ''}" data-gfx="${q}">${q}</button>`
+                  )
+                  .join('')}
+              </div>
             </div>
 
             <div class="setting-row">
               <div>
-                <label for="select-graphics">Graphics Quality</label>
-                <div class="muted-copy" style="font-size:0.8rem;">Controls blur shaders and spore density</div>
+                <strong>Fine Step Mode (1° Phase)</strong>
+                <p class="text-muted" style="font-size:0.78rem;">Use 1° precision increments instead of 5°</p>
               </div>
-              <select id="select-graphics" class="btn btn-sm" style="background:rgba(7,22,16,0.95);">
-                <option value="${GRAPHICS_QUALITY.HIGH}" ${settings.graphicsQuality === GRAPHICS_QUALITY.HIGH ? 'selected' : ''}>High</option>
-                <option value="${GRAPHICS_QUALITY.BALANCED}" ${settings.graphicsQuality === GRAPHICS_QUALITY.BALANCED ? 'selected' : ''}>Balanced</option>
-                <option value="${GRAPHICS_QUALITY.LOW}" ${settings.graphicsQuality === GRAPHICS_QUALITY.LOW ? 'selected' : ''}>Low (Fast)</option>
-              </select>
+              <button type="button" class="btn btn-metal" id="btn-set-fine">${s.fineStepMode ? 'ON (1°)' : 'OFF (5°)'}</button>
             </div>
 
             <div class="setting-row">
               <div>
-                <div>Reduced Motion</div>
-                <span class="muted-copy" style="font-size:0.8rem;">Minimizes backdrop motion and screen transitions</span>
+                <strong>Reduced Motion</strong>
+                <p class="text-muted" style="font-size:0.78rem;">Disable ambient spore motion & screen flashes</p>
               </div>
-              <button
-                id="toggle-motion"
-                class="toggle-switch"
-                type="button"
-                role="switch"
-                aria-checked="${settings.reducedMotion}"
-                aria-label="Reduced motion"
-              >
-                <span class="toggle-switch-knob"></span>
-              </button>
+              <button type="button" class="btn btn-metal" id="btn-set-motion">${s.reducedMotion ? 'ON' : 'OFF'}</button>
             </div>
 
-            <div class="setting-row">
+            <div class="setting-row" style="border-color:rgba(255,59,92,0.3);margin-top:6px;">
               <div>
-                <div>Show Keyboard Hints</div>
-                <span class="muted-copy" style="font-size:0.8rem;">Display shortcut strip in the Objective panel</span>
+                <strong class="text-red">Reset Campaign Progress</strong>
+                <p class="text-muted" style="font-size:0.78rem;">Clear unlocked chambers, stars, and achievements</p>
               </div>
-              <button
-                id="toggle-hints"
-                class="toggle-switch"
-                type="button"
-                role="switch"
-                aria-checked="${settings.showControlHints}"
-                aria-label="Show keyboard hints"
-              >
-                <span class="toggle-switch-knob"></span>
-              </button>
-            </div>
-
-            <div class="hairline-divider"></div>
-
-            <div class="setting-row">
-              <div>
-                <div>Saved Progression</div>
-                <div class="muted-copy" style="font-size:0.8rem;">Clear unlocked chambers, stars, and badges</div>
-              </div>
-              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                <button id="btn-reset-settings" class="btn btn-sm" type="button">Reset Settings</button>
-                <button id="btn-reset-progress" class="btn btn-sm btn-danger" type="button">Reset Progress</button>
-                <button id="btn-apply-settings" class="btn btn-sm btn-primary" type="button">Apply</button>
-              </div>
+              <button type="button" class="btn btn-danger" id="btn-set-reset">RESET DATA</button>
             </div>
           </section>
         </div>
       </div>
     `;
 
-    this.bindEvents(root);
-  }
-
-  bindEvents(root) {
-    root.querySelector('#btn-settings-back')?.addEventListener('click', () => {
+    root.querySelector('#btn-set-back')?.addEventListener('click', () => {
       this.eventBus.emit('ui:click');
-      if (this.returnToGameplay) {
-        this.sceneManager.navigate(SCREENS.GAMEPLAY, { levelId: this.store.get().currentLevelId });
-      } else {
-        this.sceneManager.navigate(SCREENS.MAIN_MENU);
-      }
+      this.sceneManager.navigate(returnTo, returnTo === SCREENS.GAMEPLAY ? { levelId: returnLevelId } : {});
     });
 
-    root.querySelector('#toggle-mute')?.addEventListener('click', (e) => {
+    const muteBtn = root.querySelector('#btn-set-mute');
+    muteBtn?.addEventListener('click', () => {
       const next = !this.store.get().settings.muted;
       this.store.updateSettings({ muted: next });
-      e.currentTarget.setAttribute('aria-checked', String(next));
-      this.eventBus.emit('audio:calibrated');
+      muteBtn.textContent = next ? 'MUTED' : 'ACTIVE';
       this.eventBus.emit('ui:click');
     });
 
-    const bindSlider = (id, labelId, key) => {
-      const el = root.querySelector(`#${id}`);
-      const label = root.querySelector(`#${labelId}`);
-      el?.addEventListener('input', () => {
-        const val = Number(el.value) / 100;
-        if (label) label.textContent = `${el.value}%`;
-        this.store.updateSettings({ [key]: val });
-        this.eventBus.emit('audio:calibrated');
+    const bindRange = (id, valId, key) => {
+      const el = root.querySelector(id);
+      const valEl = root.querySelector(valId);
+      el?.addEventListener('input', (e) => {
+        const pct = Number(e.target.value);
+        if (valEl) valEl.textContent = `${pct}%`;
+        this.store.updateSettings({ [key]: pct / 100 });
       });
     };
+    bindRange('#rng-master', '#val-master', 'masterVolume');
+    bindRange('#rng-music', '#val-music', 'musicVolume');
+    bindRange('#rng-sfx', '#val-sfx', 'sfxVolume');
 
-    bindSlider('range-master', 'val-master', 'masterVolume');
-    bindSlider('range-music', 'val-music', 'musicVolume');
-    bindSlider('range-sfx', 'val-sfx', 'sfxVolume');
-
-    root.querySelector('#select-graphics')?.addEventListener('change', (e) => {
-      this.eventBus.emit('ui:click');
-      this.store.updateSettings({ graphicsQuality: e.target.value });
+    root.querySelectorAll('[data-gfx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.store.updateSettings({ graphicsQuality: btn.dataset.gfx });
+        root.querySelectorAll('[data-gfx]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        this.eventBus.emit('ui:click');
+      });
     });
 
-    root.querySelector('#toggle-motion')?.addEventListener('click', (e) => {
+    const fineBtn = root.querySelector('#btn-set-fine');
+    fineBtn?.addEventListener('click', () => {
+      const next = !this.store.get().settings.fineStepMode;
+      this.store.updateSettings({ fineStepMode: next });
+      fineBtn.textContent = next ? 'ON (1°)' : 'OFF (5°)';
+      this.eventBus.emit('ui:click');
+    });
+
+    const motionBtn = root.querySelector('#btn-set-motion');
+    motionBtn?.addEventListener('click', () => {
       const next = !this.store.get().settings.reducedMotion;
       this.store.updateSettings({ reducedMotion: next });
-      e.currentTarget.setAttribute('aria-checked', String(next));
+      motionBtn.textContent = next ? 'ON' : 'OFF';
       this.eventBus.emit('ui:click');
     });
 
-    root.querySelector('#btn-fullscreen')?.addEventListener('click', async () => {
+    root.querySelector('#btn-set-reset')?.addEventListener('click', () => {
       this.eventBus.emit('ui:click');
-      try {
-        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-          await document.documentElement.requestFullscreen();
-        } else if (document.fullscreenElement && document.exitFullscreen) {
-          await document.exitFullscreen();
-        }
-      } catch {
-        this.eventBus.emit('toast:show', {
-          title: 'Fullscreen Unavailable',
-          message: 'Your browser blocked fullscreen entry in this context.',
-          tone: 'amber'
-        });
-      }
-      this.render(root);
-    });
-
-    root.querySelector('#toggle-hints')?.addEventListener('click', (e) => {
-      const next = !this.store.get().settings.showControlHints;
-      this.store.updateSettings({ showControlHints: next });
-      e.currentTarget.setAttribute('aria-checked', String(next));
-      this.eventBus.emit('ui:click');
-    });
-
-    root.querySelector('#btn-reset-settings')?.addEventListener('click', () => {
-      this.eventBus.emit('ui:click');
-      this.store.updateSettings({ ...DEFAULT_SETTINGS });
-      this.render(root);
-      this.eventBus.emit('toast:show', {
-        title: 'Settings Restored',
-        message: 'Audio, graphics, and control preferences reset to defaults.',
-        tone: 'cyan'
-      });
-    });
-
-    root.querySelector('#btn-apply-settings')?.addEventListener('click', () => {
-      this.eventBus.emit('ui:click');
-      this.eventBus.emit('toast:show', {
-        title: 'Settings Saved',
-        message: 'Laboratory audio and visual preferences are active.',
-        tone: 'neon'
-      });
-    });
-
-    root.querySelector('#btn-reset-progress')?.addEventListener('click', () => {
-      this.eventBus.emit('ui:click');
-      this.sceneManager.openOverlay(OVERLAYS.RESET_CONFIRM, {
-        onConfirm: () => {
-          this.eventBus.emit('progress:reset');
-          this.eventBus.emit('toast:show', {
-            title: 'Laboratory Progress Reset',
-            message: 'Chamber progression has been restored to Chamber 01.',
-            tone: 'amber'
-          });
-        }
-      });
+      this.sceneManager.openOverlay(OVERLAYS.RESET_CONFIRM);
     });
   }
-
-  unmount() {}
 }

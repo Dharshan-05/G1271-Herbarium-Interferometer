@@ -10,9 +10,9 @@ body {
   padding: 0;
   width: 100%;
   height: 100%;
-  overflow-x: hidden;
-  background-color: var(--bg-obsidian, #040807);
-  color: var(--text-primary, #e7f6ee);
+  overflow: hidden;
+  background: #030711;
+  color: #e8f4ff;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   user-select: none;
@@ -27,10 +27,14 @@ textarea {
 }
 
 button {
-  cursor: pointer;
   background: none;
   border: none;
-  padding: 0;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 
 h1,
@@ -49,7 +53,27 @@ ol {
   list-style: none;
 }
 
-canvas,
-svg {
+canvas {
   display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+/* Custom subtle scrollbars for inner panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(4, 10, 20, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(41, 242, 255, 0.28);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(41, 242, 255, 0.5);
 }
